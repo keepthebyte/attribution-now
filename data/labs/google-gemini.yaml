@@ -90,18 +90,22 @@ agent:
     `Signature` and `Signature-Input` labeled `g`, and the keys are at
     `agent.bot.goog/.well-known/http-message-signatures-directory`. Google's allowlisting guide asks sites to check
     the name and the IP range, verify the signature when one is present, and skip bot challenges for verified
-    requests. In our run it ran the page's JavaScript, so analytics tags see it.
+    requests. Our November 29 run was signed and the signature verified. The October 31 run wasn't signed. Both runs
+    ran the page's JavaScript, so analytics tags see it.
   signals:
     names:
       status: works
-      date: 2026-10-31
+      date: 2026-11-29
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/156.0.8078.47 …`, from Google's network (AS396178). No `Sec-CH-UA` brands. One run."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/156.0.8078.79 …`, from Google's network (AS396178). No `Sec-CH-UA` brands, `Accept-Language: en`. Same on 2026-10-31. Two runs."
     signs:
-      status: missing
-      date: 2026-10-31
+      status: works
+      date: 2026-11-29
       method: manual
-      notes: "No `Signature-Agent` or `Signature` header in our run. Google says it is experimenting with Web Bot Auth: participating requests send `Signature-Agent: g=\"https://agent.bot.goog\"` with `Signature` and `Signature-Input` labeled `g`, verifiable against `agent.bot.goog/.well-known/http-message-signatures-directory`."
+      notes: "The page load carried `Signature-Agent: g=\"https://agent.bot.goog\"` with an Ed25519 signature labeled `g` over `@target-uri`, `@method` and `signature-agent`, keyid `DYiMjA`, valid for five minutes, tag `web-bot-auth`. We verified it against the key in Google's directory. The 2026-10-31 run carried no signature, so Google may sign only some requests while it tests."
       source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent
     tags:
-      status: untested
+      status: missing
+      date: 2026-11-29
+      method: manual
+      notes: "Opened the URL we gave it with only our own `?run=` parameter. No `utm_*` parameter was added and there was no referrer (`Sec-Fetch-Site: none`), so analytics count the visit as Direct. One run."
