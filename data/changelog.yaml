@@ -91,3 +91,28 @@ entries:
       visits are still unnamed and unsigned.
     source_url: https://personalagentprotocol.org/docs/changelog
     verified: true
+  - date: 2026-11-29
+    lab: openai-chatgpt
+    type: change
+    title: OpenAI documents how to allowlist its cloud browser
+    text: >
+      OpenAI published an allowlisting guide for the ChatGPT cloud browser. The guide confirms the browser signs
+      outbound requests with Web Bot Auth, sending `Signature-Agent: "https://chatgpt.com"` and keeping its keys at
+      `chatgpt.com/.well-known/http-message-signatures-directory`. That matches what we saw from Dots. The guide
+      also names the browser in each bot manager. Cloudflare calls it "dots, OpenAI" (detection ID `129220581`),
+      Akamai and HUMAN call it "ChatGPT Agent", and Vercel calls it `chatgpt-operator`.
+    source_url: https://help.openai.com/en/articles/11845367-chatgpt-works-cloud-browser-allowlisting
+    verified: true
+  - date: 2026-11-29
+    lab: google-gemini
+    type: change
+    title: Google documents how to allow and verify Google-Agent
+    text: >
+      Google published a guide for allowing Google-Agent in CDNs, firewalls and bot managers. To verify a visit,
+      check for `Google-Agent` in the user agent and for an IP in `user-triggered-agents.json`. If the request is
+      signed, also verify the Web Bot Auth signature from `Signature-Agent: g="https://agent.bot.goog"`, which
+      Google is still testing. The guide asks sites to skip bot challenges for verified requests. That includes
+      search, add-to-cart, booking and API calls, and per-IP rate limits, since many users share the same pool
+      of addresses.
+    source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent
+    verified: true
