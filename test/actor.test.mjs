@@ -88,6 +88,12 @@ test('Google-Agent signatures use the g label and agent.bot.goog', () => {
   assert.deepEqual(r.evidence.slice(0, 1), ['signature-agent:agent.bot.goog']);
 });
 
+test("Gemini's URL fetcher is a fetcher, not Google-Agent", () => {
+  assert.deepEqual(classify({ user_agent: 'GoogleAgent-URLContext' }), {
+    actor: 'fetcher', assistant: 'google-gemini', confidence: 'declared', evidence: ['ua:GoogleAgent-URLContext'],
+  });
+});
+
 test('local agents are only reported when declared', () => {
   const r = classify({
     user_agent: MAC, sec_ch_ua: GOOGLE_CHROME, declared_actor: 'agent-local', declared_assistant: 'anthropic-claude',
