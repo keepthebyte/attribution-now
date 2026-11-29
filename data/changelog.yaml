@@ -116,3 +116,15 @@ entries:
       of addresses.
     source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent
     verified: true
+  - date: 2026-11-29
+    lab: google-gemini
+    type: change
+    title: Gemini's page fetcher now names itself GoogleAgent-URLContext
+    text: >
+      When you give Gemini a URL in chat, it fetches the page before it answers. In our November 29 test that fetch
+      sent the user agent `GoogleAgent-URLContext` from Google's network (AS15169). On October 21 the same fetch
+      sent only `Google`. It reads one page for one person's question, so treat it as a fetcher, not a visit or a
+      crawler. It doesn't run your analytics tag, so you'll see it only in server and CDN logs. Google doesn't
+      list it among its user-triggered fetchers yet.
+    source_url: null
+    verified: true
