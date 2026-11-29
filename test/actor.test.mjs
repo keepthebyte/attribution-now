@@ -79,6 +79,15 @@ test('Manus names itself and signs its page loads', () => {
   assert.equal(signed.confidence, 'signed');
 });
 
+test('Google-Agent signatures use the g label and agent.bot.goog', () => {
+  const ua = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/156.0.8078.47 Safari/537.36';
+  const r = classify({ user_agent: ua, signature_agent: 'g="https://agent.bot.goog"', signed: 1 });
+  assert.equal(r.actor, 'agent-hosted');
+  assert.equal(r.assistant, 'google-gemini');
+  assert.equal(r.confidence, 'signed');
+  assert.deepEqual(r.evidence.slice(0, 1), ['signature-agent:agent.bot.goog']);
+});
+
 test('local agents are only reported when declared', () => {
   const r = classify({
     user_agent: MAC, sec_ch_ua: GOOGLE_CHROME, declared_actor: 'agent-local', declared_assistant: 'anthropic-claude',

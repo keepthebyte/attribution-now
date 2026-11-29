@@ -86,7 +86,11 @@ agent:
   recognize: >
     The user agent is a Linux or Android Chrome one with `compatible; Google-Agent` and a link to Google's docs
     added. It comes from the IP ranges Google publishes in `user-triggered-agents.json`, which lets you check the
-    name. In our run it ran the page's JavaScript, so analytics tags see it.
+    name. Google is also trying Web Bot Auth. Signed requests carry `Signature-Agent: g="https://agent.bot.goog"`, with
+    `Signature` and `Signature-Input` labeled `g`, and the keys are at
+    `agent.bot.goog/.well-known/http-message-signatures-directory`. Google's allowlisting guide asks sites to check
+    the name and the IP range, verify the signature when one is present, and skip bot challenges for verified
+    requests. In our run it ran the page's JavaScript, so analytics tags see it.
   signals:
     names:
       status: works
@@ -97,7 +101,7 @@ agent:
       status: missing
       date: 2026-10-31
       method: manual
-      notes: No `Signature-Agent` or `Signature` header in our run. Google says it is experimenting with Web Bot Auth under the `https://agent.bot.goog` identity.
-      source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers#google-agent
+      notes: "No `Signature-Agent` or `Signature` header in our run. Google says it is experimenting with Web Bot Auth: participating requests send `Signature-Agent: g=\"https://agent.bot.goog\"` with `Signature` and `Signature-Input` labeled `g`, verifiable against `agent.bot.goog/.well-known/http-message-signatures-directory`."
+      source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent
     tags:
       status: untested
