@@ -1,0 +1,67 @@
+date: 2026-11-29
+lab: google-gemini
+surface: web
+method: manual
+tester: cedric (via Claude in Chrome)
+client: Chrome 158 / macOS
+source_url: null
+results:
+  # Link test session, 16:45-16:53 UTC, signed in, Chat mode. Evidence is the worker's hit log
+  # (the click's Referer header) and the test page's document.referrer beacon. Before the first
+  # click a fetch with user agent "GoogleAgent-URLContext" from Google's network (AS15169)
+  # requested the same URL. That is Gemini's own fetcher, not a visit. On 2026-10-21 the same
+  # fetcher sent the user agent "Google".
+  - location: inline-citation
+    test: REF-01
+    status: works
+    evidence:
+      referer: https://gemini.google.com/
+      document_referrer: https://gemini.google.com/
+      landing_url: https://attribution.now/t/ref-01/google-gemini/web/inline-citation
+  - location: inline-citation
+    test: REF-02
+    status: works
+    evidence:
+      referer: https://gemini.google.com/
+      notes: Origin only; no conversation path or ID.
+  - location: inline-citation
+    test: REF-03
+    status: works
+    evidence:
+      notes: Answer links (the inline citation and the "Source:" line) have rel="noopener" without noreferrer and target="_blank". The page's referrer policy meta is origin.
+  - location: inline-citation
+    test: UTM-01
+    status: missing
+    evidence:
+      landing_url: https://attribution.now/t/ref-01/google-gemini/web/inline-citation
+      notes: No utm_* parameter on the landing URL.
+  - location: bare-url
+    test: REF-01
+    status: works
+    evidence:
+      referer: https://gemini.google.com/
+      landing_url: https://attribution.now/t/ref-01/google-gemini/web/bare-url
+  - location: bare-url
+    test: REF-02
+    status: works
+    evidence:
+      referer: https://gemini.google.com/
+      notes: Origin only.
+  - location: bare-url
+    test: REF-03
+    status: works
+    evidence:
+      notes: The URL Gemini wrote in its answer is a link with rel="noopener" without noreferrer.
+  - location: bare-url
+    test: UTM-01
+    status: missing
+    evidence:
+      notes: No utm_* parameter on the landing URL.
+  - location: pasted-link
+    test: REF-03
+    status: missing
+    evidence:
+      notes: >
+        URLs in the user's own message are now links (on 2026-10-21 they were plain text). They have
+        rel="noopener noreferrer", so a click sends no referrer. Two clicks on the link in the message bubble
+        opened no tab and logged no hit, so REF-01 couldn't be tested.
