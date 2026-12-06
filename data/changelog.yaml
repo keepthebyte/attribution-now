@@ -2,6 +2,19 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-06
+    lab: openai-chatgpt
+    type: change
+    title: ChatGPT Dots browse unsigned, from a home internet provider
+    text: >
+      In our December 6 runs, a Dot on ChatGPT Plus opened 8 test pages without signing any request. On November 4,
+      ChatGPT's cloud browser signed every request with Web Bot Auth as `chatgpt.com` from OpenAI's network. The Dot's
+      requests came from a US home internet provider instead, as Chrome 156 on Linux with the standard Chrome TLS
+      fingerprint, so neither the network nor the fingerprint tells it apart from a person. In AEM CDN logs, signed
+      `chatgpt.com` traffic fell sharply around 6am PT on December 2, when Dots reached ChatGPT Plus, while people's
+      clicks from ChatGPT did not change. Sites that count ChatGPT's agent by its signature will undercount it from then on.
+    source_url: null
+    verified: true
   - date: 2026-10-12
     lab: openai-chatgpt
     type: shipped
