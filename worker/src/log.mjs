@@ -15,6 +15,8 @@ export function isRumBeacon(request) {
   return request.method === 'POST' && /^\/\.(rum|optel)\/\d+$/.test(new URL(request.url).pathname);
 }
 
+const helloLen = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+
 /** Row for the hits table. Deliberately no IP address or cf-connecting-ip. */
 export function hitRecord(request, hit, now = new Date()) {
   const url = new URL(request.url);
@@ -42,6 +44,17 @@ export function hitRecord(request, hit, now = new Date()) {
     signature_agent: clip(h.get('signature-agent')),
     signature_input: clip(h.get('signature-input')),
     signed: h.has('signature') ? 1 : 0,
+    // TLS fingerprint, to match agents against CDN logs (e.g. Fastly's tls_client_ja4).
+    // JA4/JA3 come from Cloudflare Bot Management and are null without it;
+    // the tls_* hashes are on every plan.
+    ja4: clip(request.cf?.botManagement?.ja4 ?? null, 64),
+    ja3: clip(request.cf?.botManagement?.ja3Hash ?? null, 64),
+    http_protocol: clip(request.cf?.httpProtocol ?? null, 16),
+    tls_version: clip(request.cf?.tlsVersion ?? null, 16),
+    tls_cipher: clip(request.cf?.tlsCipher ?? null, 64),
+    tls_hello_len: helloLen(request.cf?.tlsClientHelloLength),
+    tls_ciphers_sha1: clip(request.cf?.tlsClientCiphersSha1 ?? null, 64),
+    tls_ext_sha1: clip(request.cf?.tlsClientExtensionsSha1 ?? null, 64),
   };
 }
 
