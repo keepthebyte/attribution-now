@@ -8,6 +8,7 @@
 //    and one skill: the tasks response at /poppy/tasks and its SKILL.md
 //  - with POPPY_GATEWAY set, poppy.json comes from Adobe's Personal Agent Gateway instead
 //    (poppy-gateway.mjs): its MCP search_site tool logs each visitor's intent
+//  - /t/jslab/*: JavaScript readability lab (js-lab.mjs)
 import aem from './aem-proxy.mjs';
 import {
   beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath,
@@ -20,6 +21,7 @@ import {
 } from './poppy.mjs';
 import { d1Store } from './poppy-store.mjs';
 import { gatewayPoppy } from './poppy-gateway.mjs';
+import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 
 // verified delegations, kept per isolate until they expire (at most 24 hours)
 const delegations = new Map();
@@ -187,6 +189,10 @@ export default {
       }
     }
     if (url.pathname === '/t/beacon') return handleBeacon(request, env, ctx);
+    if (isJsLabPath(url.pathname)) {
+      ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
+      return jsLabResponse(url);
+    }
     if (url.pathname.startsWith('/t/')) return handleTarget(request, env, ctx);
     if (isRumBeacon(request)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     return aem.fetch(request, env, ctx);
