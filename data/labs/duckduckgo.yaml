@@ -1,0 +1,37 @@
+id: duckduckgo
+name: DuckDuckGo
+company: DuckDuckGo
+documented_utm: null
+docs_url: null
+contact: null
+what_works: >
+  DuckDuckGo passes its origin as the referrer and adds no UTM tag, on search and on Duck.ai alike. Its AI answers
+  in search (Search Assist) link straight to their sources, and nothing in the field data sets those clicks apart:
+  they count as `https://duckduckgo.com/` search visits like an ordinary result. A lab test to confirm this is
+  queued. Duck.ai, the chat,
+  does have its own referrer, `https://duck.ai/`, and people who turned AI off in search arrive from
+  `https://noai.duckduckgo.com/`. In AEM Operational Telemetry from November 9 to December 6, 2026, DuckDuckGo
+  sent about 0.5% of visits that came from a search engine. About 1 in 300 of those came from Duck.ai and about 1
+  in 200 from search with AI turned off. The only UTM tags on DuckDuckGo visits are advertisers' own, on ad
+  clicks. DuckDuckGo's answer fetcher, DuckAssistBot, signs its page requests with Web Bot Auth as
+  `assistbot.duckduckgo.com`. It reads pages to write answers and is not a person's visit.
+what_works_date: 2026-12-08
+seo_summary: "DuckDuckGo sends its origin as referrer and no UTM; AI answer clicks look like search, Duck.ai has its own."
+# Field data, AEM Operational Telemetry, people only, opted-out companies removed, Nov 9-Dec 6 2026 (28 days):
+# - duckduckgo.com 6.5M estimated entries on ~3,400 sites (about 54% mobile); noai.duckduckgo.com 38K (~200 sites);
+#   duck.ai 25K (~150 sites, about half mobile, from ~250 sampled page views); html./lite./safe./start./onion small.
+# - DuckDuckGo = 0.48% of search-engine entries (full fleet 0.46%, check passes). Ad share of DDG entries fails the
+#   opt-out check (10.1% relative), so it is not published.
+# - No DuckDuckGo-set utm_source on any surface. Ad clicks carry the advertiser's own utm_* tags.
+# Search Assist vs organic clicks: not yet tested first-hand (lab test queued); the field data cannot separate them.
+# link_locations are candidates until confirmed by a verified test run.
+surfaces:
+  - id: search
+    name: Search AI answers (Search Assist)
+    platform: web
+    link_locations: [inline-citation, sources-panel]
+  - id: duck-ai
+    name: Duck.ai web
+    platform: web
+    link_locations: [inline-citation, sources-panel, bare-url, pasted-link]
+work_items: []
