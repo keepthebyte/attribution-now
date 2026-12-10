@@ -9,6 +9,9 @@
 //  - with POPPY_GATEWAY set, poppy.json comes from Adobe's Personal Agent Gateway instead
 //    (poppy-gateway.mjs): its MCP search_site tool logs each visitor's intent
 //  - /t/jslab/*: JavaScript readability lab (js-lab.mjs)
+//  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
+//    field names only
+//  - robots.txt, llms.txt and sitemap requests are logged (do agents look for them?)
 import aem from './aem-proxy.mjs';
 import {
   beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath,
@@ -22,6 +25,10 @@ import {
 import { d1Store } from './poppy-store.mjs';
 import { gatewayPoppy } from './poppy-gateway.mjs';
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
+import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
+
+// machine-readable files an agent may look for before or while browsing
+const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
 
 // verified delegations, kept per isolate until they expire (at most 24 hours)
 const delegations = new Map();
@@ -193,7 +200,16 @@ export default {
       ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
       return jsLabResponse(url);
     }
+    if (isBrowseLabPath(url.pathname)) {
+      const hit = crypto.randomUUID();
+      const now = new Date();
+      ctx.waitUntil(write(env, 'hits', hitRecord(request, hit, now)));
+      const { response, form } = await browseLabResponse(request);
+      if (form) ctx.waitUntil(write(env, 'browse_forms', { hit, ts: now.toISOString(), ...form }));
+      return response;
+    }
     if (url.pathname.startsWith('/t/')) return handleTarget(request, env, ctx);
+    if (DOOR_FILES.has(url.pathname)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     if (isRumBeacon(request)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     return aem.fetch(request, env, ctx);
   },
