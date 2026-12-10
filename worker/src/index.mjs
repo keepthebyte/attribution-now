@@ -11,7 +11,7 @@
 //  - /t/jslab/*: JavaScript readability lab (js-lab.mjs)
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
-//  - robots.txt, llms.txt and sitemap requests are logged (do agents look for them?)
+//  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
 import aem from './aem-proxy.mjs';
 import {
   beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath,
@@ -29,6 +29,17 @@ import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
 
 // machine-readable files an agent may look for before or while browsing
 const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
+
+// page loads anywhere on the site (does an agent read the real pages, or answer from an index?):
+// GETs for HTML documents, not assets, scripts or RUM
+function isPageLoad(request, url) {
+  if (request.method !== 'GET') return false;
+  if (/\.[a-z0-9]{1,5}$/i.test(url.pathname) && !url.pathname.endsWith('.html')) return false;
+  if (/^\/(\.rum|\.optel|scripts|styles|blocks|fonts|icons|media_)/.test(url.pathname)) return false;
+  const accept = request.headers.get('accept') || '';
+  const dest = request.headers.get('sec-fetch-dest');
+  return dest === 'document' || accept.includes('text/html') || (!dest && !accept.includes('image'));
+}
 
 // verified delegations, kept per isolate until they expire (at most 24 hours)
 const delegations = new Map();
@@ -209,7 +220,9 @@ export default {
       return response;
     }
     if (url.pathname.startsWith('/t/')) return handleTarget(request, env, ctx);
-    if (DOOR_FILES.has(url.pathname)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
+    if (DOOR_FILES.has(url.pathname) || isPageLoad(request, url)) {
+      ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
+    }
     if (isRumBeacon(request)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     return aem.fetch(request, env, ctx);
   },

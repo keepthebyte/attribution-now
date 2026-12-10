@@ -1,6 +1,7 @@
 // Exports logged /t/* hits (joined with client beacons) from D1 as CSV.
 //
 //   npm run export-hits -- --since 2026-10-20 [--until 2026-10-27] [--out exports/hits.csv] [--local]
+//   [--all-pages]  also page loads outside /t/ (logged since Dec 10, 2026)
 //
 // Hits inside a window listed in worker/ignored-hits.json (recording mistakes) are left out.
 // The rows stay in D1; add a window there instead of deleting them.
@@ -25,6 +26,7 @@ const { values: args } = parseArgs({
     until: { type: 'string' },
     out: { type: 'string' },
     local: { type: 'boolean', default: false },
+    'all-pages': { type: 'boolean', default: false },
   },
 });
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -42,7 +44,7 @@ const sql = `SELECT h.ts, h.hit, h.method, h.path, h.query, h.referer, h.sec_fet
   b.document_referrer, b.search AS client_search, b.hash AS client_hash, b.agent_hint, b.client, f.fields AS form_fields
 FROM hits h LEFT JOIN beacons b ON b.hit = h.hit LEFT JOIN browse_forms f ON f.hit = h.hit
 WHERE h.ts >= '${args.since}' ${until}
-  AND (h.path LIKE '/t/%' OR h.path IN ('/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml',
+  AND (h.path LIKE '/t/%' OR ${args['all-pages'] ? "h.path NOT LIKE '/.%' OR " : ''}h.path IN ('/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml',
     '/.well-known/agent-card.json', '/.well-known/poppy.json'))
 ORDER BY h.ts`;
 
