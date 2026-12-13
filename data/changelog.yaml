@@ -2,6 +2,30 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-12
+    lab: meta-ai
+    type: change
+    title: Muse signs some visits, but not through home internet addresses
+    text: >
+      Muse's browser now signs some visits with Web Bot Auth as `https://muse.ai`. In 30 tasks on December 12, each
+      task took one of two routes. On Muse's own Cloudflare network it signed on some sites every time and on
+      others, ours included, never. In 9 of the 30 tasks it browsed through home internet providers near the
+      user's location and signed nothing, as Chrome on Linux with no referrer, like a person. Its poppy.json check
+      still came from Cloudflare by name on both routes. A missing signature doesn't mean a visit isn't Muse.
+    source_url: null
+    verified: true
+  - date: 2026-12-09
+    lab: instinct
+    type: change
+    title: Instinct's browser fakes a Bing referrer
+    text: >
+      In our first 7 Instinct tasks, its cloud browser sent `Referer: https://www.bing.com/` on the first page of
+      every session, with `Sec-Fetch-Site: none`, which a typed URL sends. Analytics count those visits as Bing
+      organic search. Instinct doesn't name itself or sign its requests. It read pages through a proxy network or
+      Exa first, opened the browser when the facts needed JavaScript, browsed a test shop on its own and submitted
+      a contact form.
+    source_url: null
+    verified: true
   - date: 2026-12-06
     lab: openai-chatgpt
     type: change
