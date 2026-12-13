@@ -15,12 +15,13 @@ entries:
   - date: 2026-12-13
     lab: spacexsi-grok
     type: change
-    title: Grok Bot signs when it browses through the person's computer
+    title: Some Grok Bot visits are signed
     text: >
-      Grok Bot's browser signs with Web Bot Auth as `https://cursorusercontent.com` when the person turns on "Route
-      traffic through this computer", according to a Cursor staff reply and Grok's documentation. Those visits come
-      from the person's home connection while their computer is online. On its default route, which our runs used,
-      it sent no signature. So a Grok visit may be signed, unsigned from a datacenter, or unsigned from a home address.
+      A Cursor staff reply says requests signed with Web Bot Auth as `https://cursorusercontent.com` come from the
+      browser on Grok Bot's cloud computer, the virtual machine Grok provides each member. The signed visits we have
+      seen came from home internet connections during the day, which fits Grok's opt-in "Route traffic through this
+      computer" setting on the person's own device; no source says signing depends on it. On its default route,
+      which our runs used, it sent no signature.
     source_url: https://docs.grok.com/grok-bot/private-networks
     verified: false
   - date: 2026-12-13
