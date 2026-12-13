@@ -2,6 +2,28 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-13
+    lab: spacexsi-grok
+    type: change
+    title: Grok Bot signs when it browses through the person's computer
+    text: >
+      Grok Bot's browser signs with Web Bot Auth as `https://cursorusercontent.com` when the person turns on "Route
+      traffic through this computer", according to a Cursor staff reply and Grok's documentation. Those visits come
+      from the person's home connection while their computer is online. On its default route, which our runs used,
+      it sent no signature. So a Grok visit may be signed, unsigned from a datacenter, or unsigned from a home address.
+    source_url: https://docs.grok.com/grok-bot/private-networks
+    verified: false
+  - date: 2026-12-13
+    lab: anthropic-claude
+    type: change
+    title: Claude's cloud browser can be checked against Anthropic's address list
+    text: >
+      Anthropic publishes the complete list of addresses its cloud browser uses, at
+      `https://claude.com/.well-known/sail`. A visit naming `Claude-Agent/1.0` from one of them is Claude; from
+      elsewhere the name was copied. In a field check on December 11, nearly all direct `Claude-Agent` visits matched
+      the list. The browser still doesn't sign its requests.
+    source_url: https://claude.com/.well-known/sail
+    verified: true
   - date: 2026-12-12
     lab: meta-ai
     type: change
