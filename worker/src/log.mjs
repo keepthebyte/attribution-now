@@ -15,9 +15,25 @@ export function isRumBeacon(request) {
   return request.method === 'POST' && /^\/\.(rum|optel)\/\d+$/.test(new URL(request.url).pathname);
 }
 
+/** Address family and a grouping prefix (/48 for IPv6, /24 for IPv4) of the client address. */
+export function ipInfo(ip) {
+  if (typeof ip !== 'string' || !ip) return { ip: null, ip_family: null, ip_prefix: null };
+  if (ip.includes(':')) {
+    // expand :: so the first three groups are always present
+    const [head, tail = ''] = ip.split('::');
+    const h = head ? head.split(':') : [];
+    const t = tail ? tail.split(':') : [];
+    const groups = ip.includes('::') ? [...h, ...Array(8 - h.length - t.length).fill('0'), ...t] : h;
+    const p = groups.slice(0, 3).map((g) => (g || '0').toLowerCase().replace(/^0+(?=.)/, '')).join(':');
+    return { ip: ip.slice(0, 64), ip_family: 6, ip_prefix: `${p}::/48` };
+  }
+  const o = ip.split('.');
+  return { ip: ip.slice(0, 64), ip_family: 4, ip_prefix: o.length === 4 ? `${o[0]}.${o[1]}.${o[2]}.0/24` : null };
+}
+
 const helloLen = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
 
-/** Row for the hits table. Deliberately no IP address or cf-connecting-ip. */
+/** Row for the hits table. Includes the client address (cf-connecting-ip) since Dec 12, 2026 (lab route analysis). */
 export function hitRecord(request, hit, now = new Date()) {
   const url = new URL(request.url);
   const h = request.headers;
@@ -55,6 +71,8 @@ export function hitRecord(request, hit, now = new Date()) {
     tls_hello_len: helloLen(request.cf?.tlsClientHelloLength),
     tls_ciphers_sha1: clip(request.cf?.tlsClientCiphersSha1 ?? null, 64),
     tls_ext_sha1: clip(request.cf?.tlsClientExtensionsSha1 ?? null, 64),
+    // client address and its route prefix (which agent pool a request came from)
+    ...ipInfo(h.get('cf-connecting-ip')),
   };
 }
 

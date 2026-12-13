@@ -107,7 +107,8 @@ agent:
     load came unsigned from a US home internet provider (not OpenAI's network, and not the tester's own provider),
     as Chrome 156 on Linux with full Google Chrome client hints. Its TLS fingerprint (JA4
     `t13d1517h2_8daaf6152771_cb7bf5808d99`) is the one current Chrome uses everywhere, so it doesn't single out Dots
-    either. Without the signature, a Dot's visit looks like a person on Linux.
+    either. On December 7 a Dot came from the same provider again and ran the page's JavaScript, loading the data file our
+    test page requests. Without the signature, a Dot's visit looks like a person on Linux.
   signals:
     names:
       status: missing

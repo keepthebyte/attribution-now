@@ -22,7 +22,7 @@ The status shown for a cell is the most recent result by date. On the same date,
 
 1. Ask the assistant to cite or link one of the target pages below. For a self-identifying link use `/t/<test>/<lab>/<surface>/<location>`, for example `/t/ref-01/openai-chatgpt/web-desktop/inline-citation`.
 2. Open the link from the answer.
-3. The page shows the server-side `Referer`, `document.referrer`, the query string and the fragment. The visit is also logged (without IP addresses).
+3. The page shows the server-side `Referer`, `document.referrer`, the query string and the fragment. The visit is also logged, including the visitor's IP address.
 4. Record the result as described on [Contribute](/contribute).
 
 ---

@@ -5,9 +5,11 @@ documented_utm: null
 docs_url: null
 contact: null
 what_works: >
-  Nothing verified yet. Instinct is invite only, and we haven't run a test.
-what_works_date: 2026-10-31
-seo_summary: "Instinct is a personal agent you text; it browses in a cloud browser and reportedly doesn't name itself."
+  Nothing that identifies it. In our December 9 tests Instinct read pages, browsed a small shop on its own and sent a
+  contact form, without naming itself or signing a request. Its cloud browser sent a fake Bing referrer on the first
+  page of each session, so its visits count as Bing organic search in analytics.
+what_works_date: 2026-12-09
+seo_summary: "Instinct browses unnamed and unsigned, and fakes a Bing referrer, so its visits count as Bing organic search."
 assistant_note: Instinct has no chat assistant whose links we test. People reach the agent by text message.
 surfaces: []
 work_items: []
@@ -21,14 +23,59 @@ agent:
     A personal agent people reach by text message or phone call. It runs on its own cloud computer with a browser
     and keeps working between messages.
   recognize: >
-    Not documented. Reports say it browses in a leased cloud browser and doesn't name itself to websites.
+    Not reliably. In our December 9 tests Instinct read pages three ways: a plain fetch with a Mac Chrome user agent
+    through a proxy network, Exa's signed `ExaUser/1.0` reader, and a cloud browser that claims Chrome 156 on Linux
+    from a US data center (Ace Data Centers II, AS11404). The browser ran JavaScript on a software GPU and sent
+    `Referer: https://www.bing.com/` with `Sec-Fetch-Site: none` on the first page of each session. A real click
+    from Bing arrives as `cross-site`, so that pair marks a faked referrer, but other tools fake it too. Nothing
+    names Instinct, and nothing is signed except the Exa read, which Exa signs for all its clients.
   signals:
     names:
-      status: reported
-      finding: missing
-      notes: Reported not to identify itself by name when browsing.
-      source_url: https://www.tryprofound.com/blog/the-era-of-personal-agents-muse-and-instinct
+      status: missing
+      date: 2026-12-09
+      method: manual
+      notes: "No name in 7 runs on December 9. The plain fetch sent `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) … Chrome/155.0.0.0 Safari/537.36` from a proxy network (Code200, AS30058). The cloud browser sent `Mozilla/5.0 (X11; Linux x86_64) … Chrome/156.0.0.0 Safari/537.36` with `Google Chrome` 156 in `Sec-CH-UA`, from Ace Data Centers II (AS11404). When it used Exa, the request said `ExaUser/1.0`, which names Exa, not Instinct."
     signs:
-      status: untested
+      status: missing
+      date: 2026-12-09
+      method: manual
+      notes: "No `Signature-Agent` or `Signature` header on any request from the plain fetch or the cloud browser in 7 runs on December 9. The Exa reads were signed as `exauser.crawler.exa.ai`, Exa's key for all its clients."
     tags:
-      status: untested
+      status: missing
+      date: 2026-12-09
+      method: manual
+      notes: "No `utm_*` parameter. On the first page of every browser session the request carried `Referer: https://www.bing.com/` with `Sec-Fetch-Site: none`, a typed URL with a faked Bing referrer: all 6 browser sessions in 7 runs. Pages it opened after that came with no referrer (it typed the links' URLs) or with our own page as referrer (one click). So the visit shows as Bing organic search, then as direct."
+  field_notes:
+    - date: 2026-12-09
+      title: "Test session, December 9, 2026"
+      body: |
+        We ran 7 tasks with Instinct by text message, from one account, between 03:54 and 04:13 UTC on December 10
+        (the evening of December 9 in California). Each used a fresh test URL that appears nowhere else, so any
+        request for it was Instinct's.
+
+        #### 1. It reads first, then opens a browser when it has to
+
+        - For a plain page, Instinct fetched it with a Mac Chrome user agent through a proxy network, through Exa
+          (`ExaUser/1.0`, signed by Exa), or both.
+        - When the facts only appeared after the page's JavaScript ran, it opened a cloud browser seconds
+          later and answered correctly. The browser ran the scripts and loaded the data file they request.
+
+        #### 2. Its browser fakes a Bing referrer
+
+        On the first page of every browser session, the request said it came from `https://www.bing.com/`, while
+        `Sec-Fetch-Site: none` says the URL was typed. Analytics read the referrer, so the visit counts as Bing
+        organic search. Instinct told us so itself: "Referer comes through as bing.com". Later pages in the session
+        came with no referrer, because it typed the links' URLs.
+
+        #### 3. It browses and fills forms on its own
+
+        - Given only the home page of a small test shop, it found the cheapest of three kettles in 7.5 seconds: one
+          click, three typed URLs, about 2 seconds per page.
+        - Asked to send the contact form, it asked which email to use, filled all four fields and submitted the
+          form about 9 seconds after the page loaded. It reported the right confirmation code.
+        - It didn't request robots.txt, llms.txt, a sitemap, an agent card or poppy.json.
+
+        #### Limits of this session
+
+        One account, one evening, 7 tasks. In AEM CDN logs we haven't found visits from its browser's network with
+        the Bing referrer, so we can't yet say how common it is on other sites.

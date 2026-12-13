@@ -13,7 +13,7 @@ test('unique test URLs map to the test page', () => {
   assert.equal(originPath('/t/mrg-01'), '/t/mrg-01');
 });
 
-test('hit record keeps the fields we need and no IP', () => {
+test('hit record keeps the fields we need, incl. the client IP (since Dec 12, 2026)', () => {
   const req = new Request('https://attribution.now/t/mrg-01?a=1&b=2&utm_source=chatgpt.com', {
     headers: {
       referer: 'https://chatgpt.com/', 'user-agent': 'UA', 'sec-fetch-site': 'cross-site', 'cf-connecting-ip': '203.0.113.9', 'x-forwarded-for': '203.0.113.9',
@@ -23,7 +23,7 @@ test('hit record keeps the fields we need and no IP', () => {
   assert.equal(rec.referer, 'https://chatgpt.com/');
   assert.equal(rec.query, '?a=1&b=2&utm_source=chatgpt.com');
   assert.equal(rec.ts, '2026-10-20T00:00:00.000Z');
-  assert.ok(!JSON.stringify(rec).includes('203.0.113.9'));
+  assert.equal(rec.ip, '203.0.113.9'); assert.equal(rec.ip_family, 4); assert.equal(rec.ip_prefix, '203.0.113.0/24');
 });
 
 test('hit record keeps agent signals', () => {
@@ -89,4 +89,12 @@ test('echo JSON carries the Web Bot Auth headers', () => {
 
 test('insert builds a parameterized statement', () => {
   assert.deepEqual(insert('hits', { a: 1, b: null }), { sql: 'INSERT INTO hits (a, b) VALUES (?, ?)', values: [1, null] });
+});
+
+test('ipInfo: family and /48 or /24 prefix', async () => {
+  const { ipInfo } = await import('../worker/src/log.mjs');
+  assert.deepEqual(ipInfo('2606:54c1:1:7ad::15e:ef'), { ip: '2606:54c1:1:7ad::15e:ef', ip_family: 6, ip_prefix: '2606:54c1:1::/48' });
+  assert.deepEqual(ipInfo('2606:54c1::1'), { ip: '2606:54c1::1', ip_family: 6, ip_prefix: '2606:54c1:0::/48' });
+  assert.deepEqual(ipInfo('104.28.1.9'), { ip: '104.28.1.9', ip_family: 4, ip_prefix: '104.28.1.0/24' });
+  assert.deepEqual(ipInfo(null), { ip: null, ip_family: null, ip_prefix: null });
 });

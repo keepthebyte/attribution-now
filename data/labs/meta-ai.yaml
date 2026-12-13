@@ -58,26 +58,34 @@ agent:
     with its own browser.
   recognize: >
     By its protocol requests: `Muse-PersonalAgent/0.3` fetches `/.well-known/poppy.json` a few seconds before the
-    browser loads its first page, from the same Cloudflare network. It skips the request when it checked the site
-    in the last 15 minutes or so, or in the last hour if the site has the file. The browser visit itself only by
-    inference. Muse claims Linux x86_64 and sends only the "Chromium" brand in `Sec-CH-UA`, where Chrome
-    also sends "Google Chrome". It comes from Cloudflare's network and renders with a software GPU on an ARM
-    processor.
+    browser loads its first page, always from Cloudflare's network. It skips the request when it checked the site
+    in the last 15 minutes or so, or in the last hour if the site has the file. Since November, the browser signs
+    some of its visits with Web Bot Auth as `Signature-Agent: "https://muse.ai"`, but not on every site and never
+    when it browses through home internet addresses. In our December 12 tests each task took one of two routes. On
+    Muse's own Cloudflare network (IPv6 `2606:54c1:1::/48`, or Cloudflare IPv4 on sites without IPv6) it signed on
+    some sites every time and on others, ours included, never. In about a third of tasks it browsed through home
+    internet providers near the user's own location and signed nothing. Unsigned, the browser claims Chrome on
+    Linux x86_64 and sends only the "Chromium" brand in `Sec-CH-UA`, where Chrome also sends "Google Chrome".
   signals:
     names:
       status: missing
-      date: 2026-11-17
+      date: 2026-12-12
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36`, no name. 13 runs from October 29 to 30, 3 on November 8 started from muse.ai, the iOS app and the Mac app, and 1 on November 11 from the iOS app (15.1.0). Unchanged in 2 runs from muse.ai on November 16 and 9 on November 17. Its Poppy requests do carry a name, see below."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36`, no name, in 31 tasks from muse.ai on December 12 and 13, on both of its routes. Chrome 157 from October 29 to November 17 (13 runs from October 29 to 30, 3 on November 8 from muse.ai, the iOS app and the Mac app, 1 on November 11 from the iOS app, 11 on November 16 and 17). Its Poppy requests do carry a name, see below."
     signs:
       status: missing
-      date: 2026-11-17
+      date: 2026-12-12
       method: manual
       notes: >
-        No `Signature-Agent`, `Signature-Input` or `Signature` header in 13 runs from October 29 to 30, in 3 runs on
-        November 8 started from muse.ai, the iOS app and the Mac app, in 1 run on November 11 from the iOS app
-        (15.1.0), nor in 9 runs from muse.ai on November 17. Meta's page reader `meta-webindexer/1.1` does sign, with
-        `Signature-Agent: "https://www.meta.com"`.
+        Never on our site, and only sometimes elsewhere. Muse's browser now signs some visits with Web Bot Auth,
+        sending `Signature-Agent: "https://muse.ai"`, but it never signed a page on our site. In 31 tasks on December 12 and 13 we sent it to our test pages and, in the
+        same task, to other sites whose CDN logs we can read. From its own Cloudflare network it signed on some of
+        those sites every time and on others never: the same sites were signed in every task. Through home internet
+        addresses it signed nothing, not even on the sites it always signs. We read the `Signature-Agent` header in
+        the logs and did not verify the signatures. Until November 17 it signed nothing: no `Signature-Agent`,
+        `Signature-Input` or `Signature` header in 13 runs from October 29 to 30, 3 runs on November 8 (muse.ai, the
+        iOS app and the Mac app), 1 run on November 11 (iOS app 15.1.0) and 9 runs from muse.ai on November 17.
+        Meta's page reader `meta-webindexer/1.1` signs with `Signature-Agent: "https://www.meta.com"`.
     tags:
       status: missing
       date: 2026-11-17
@@ -173,6 +181,69 @@ agent:
 
         One account, one day, muse.ai on the web only, and one or two runs for most tests. The timers in section 2
         are ranges from a handful of visits, not documented values, and Meta can change them at any time.
+    - date: 2026-12-12
+      title: "Test session, December 12, 2026: when Muse signs"
+      body: |
+        Since November, Muse's browser sometimes signs its visits with Web Bot Auth as `https://muse.ai`, but in CDN
+        logs most of its visits still arrive unsigned. We ran 30 tasks from muse.ai, from one account, between 01:48
+        and 04:50 UTC on December 13 (the evening of December 12 in California), plus one scheduled task the next
+        morning. Each task opened some of our test pages and some pages on other sites whose CDN logs we can read.
+        Our site now logs the client IP of each test page request, so we could see which network every page came from.
+
+        #### 1. Each task takes one of two routes
+
+        - **Muse's own Cloudflare network.** Pages came from one IPv6 block, `2606:54c1:1::/48`. On sites without
+          IPv6 they came from Cloudflare IPv4 addresses (`104.29.198.0/24` in our runs). 21 of 30 tasks.
+        - **Home internet addresses.** Pages came from ordinary home broadband providers, often a different address
+          for each site in the same task. 9 of 30 tasks.
+
+        The route held for a whole task. It didn't depend on the first site, the chat or the time: the two routes
+        alternated within minutes, in the same chat and in a new one. The share changed during the evening: 9 of
+        the first 21 tasks went through home addresses, none of the last 9.
+
+        #### 2. The home addresses follow the user's location
+
+        Our tester's browser reached Muse through a VPN. With the VPN exit in Utah, the home addresses belonged to
+        seven providers in that part of Utah. With the exit moved to San Jose, they belonged to providers in Northern
+        California, and Utah was gone. With an exit in London, every task took Muse's own network. So the home
+        addresses look like a proxy network that picks addresses near the IP the user connects from. A visit on
+        this route comes from a nearby home connection, as a person's would.
+
+        #### 3. Whether Muse signs depends on the route and the site
+
+        - **On its own network**, Muse signed on some sites every time and on others never. The same sites were
+          signed in every task, and our own site was never signed (0 of 31 tasks). Sites without IPv6 that it
+          doesn't sign stayed unsigned over IPv4 too.
+        - **Through home addresses** it signed nothing, not even on the sites it signs every time on its own network.
+        - It isn't the CDN in front of the site: our site is behind Cloudflare and stays unsigned, and a signed site
+          we tested is behind Akamai.
+        - CDN logs also show signed Muse visits from IPv4 addresses in `87.81.0.0/20`. None of our tasks used them,
+          from a US or a UK exit. A scheduled task (December 13, 06:58 PT) used Muse's IPv6 network, so a background
+          task doesn't explain them either. We don't know yet which Muse users or features they serve.
+
+        #### 4. What this means if you count Muse visits
+
+        - A signature proves a visit is Muse. Its absence doesn't prove a visit isn't: in our tests most Muse pages
+          were unsigned.
+        - Unsigned visits through home addresses look like a person on Linux from a local provider: Chrome on Linux,
+          only the "Chromium" brand in `Sec-CH-UA`, a typed URL with no referrer. Neither the network nor the
+          user agent tells them apart from a person.
+        - The poppy.json check didn't move with the pages. It came from Cloudflare by name
+          (`Muse-PersonalAgent/0.3`) even in tasks whose pages came from home addresses. On a site Muse checks, it
+          counts Muse visits on both routes.
+
+        #### 5. Muse reads first, then opens the browser
+
+        On December 7 we sent Muse to three pages whose facts are only in the HTML, only rendered by JavaScript, and
+        only loaded by a script from a data file. Meta's reader `meta-webindexer/1.1` fetched all three first. Where
+        it saw only "loading…", Muse opened its browser on its own and answered correctly. That browser ran the page
+        scripts and loaded the data file.
+
+        #### Limits of this session
+
+        One account, one evening and one morning, 31 tasks in all, and a tester behind a VPN. The share of tasks on each
+        route changed within the evening, so treat it as a range, not a rate. We read the `Signature-Agent` header in
+        the logs and did not verify the signatures. Meta can change any of this at any time.
   poppy:
     discovers:
       status: works
