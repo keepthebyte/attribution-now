@@ -14,8 +14,8 @@
       "required": ["status"],
       "additionalProperties": false,
       "properties": {
-        "status": { "enum": ["works", "missing", "reported", "untested"] },
-        "finding": { "enum": ["works", "missing"], "description": "What a third party reports, when status is reported." },
+        "status": { "enum": ["works", "partial", "missing", "reported", "untested"] },
+        "finding": { "enum": ["works", "partial", "missing"], "description": "What a third party reports, when status is reported." },
         "date": { "$ref": "#/$defs/date" },
         "method": { "enum": ["manual", "automated"] },
         "notes": { "type": "string" },
@@ -23,7 +23,7 @@
       },
       "allOf": [
         { "if": { "properties": { "status": { "const": "reported" } } }, "then": { "required": ["finding", "source_url"] } },
-        { "if": { "properties": { "status": { "enum": ["works", "missing"] } } }, "then": { "required": ["date", "method"] } }
+        { "if": { "properties": { "status": { "enum": ["works", "partial", "missing"] } } }, "then": { "required": ["date", "method"] } }
       ]
     }
   },

@@ -73,11 +73,11 @@ agent:
       method: manual
       notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36`, no name, in 31 tasks from muse.ai on December 12 and 13, on both of its routes. Chrome 157 from October 29 to November 17 (13 runs from October 29 to 30, 3 on November 8 from muse.ai, the iOS app and the Mac app, 1 on November 11 from the iOS app, 11 on November 16 and 17). Its Poppy requests do carry a name, see below."
     signs:
-      status: missing
+      status: partial
       date: 2026-12-12
       method: manual
       notes: >
-        Never on our site, and only sometimes elsewhere. Muse's browser now signs some visits with Web Bot Auth,
+        Only sometimes, and never on our site. Muse's browser now signs some visits with Web Bot Auth,
         sending `Signature-Agent: "https://muse.ai"`, but it never signed a page on our site. In 31 tasks on December 12 and 13 we sent it to our test pages and, in the
         same task, to other sites whose CDN logs we can read. From its own Cloudflare network it signed on some of
         those sites every time and on others never: the same sites were signed in every task. Through home internet
