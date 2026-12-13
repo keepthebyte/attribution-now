@@ -89,8 +89,12 @@ agent:
     Duet works for one person across their connected accounts and keeps going while they are away, in its own
     virtual machine and browser. It asks before it sends messages, pays, signs or deletes anything.
   recognize: >
-    The user agent is a normal Chrome one with `Claude-Agent/1.0` added. Anyone can copy that name, so count it as
-    declared, not proven.
+    The user agent is a normal Chrome one with `Claude-Agent/1.0` added. Anyone can copy that name, but Anthropic
+    publishes the complete list of addresses its cloud browser uses at `https://claude.com/.well-known/sail` (10 IPv4
+    addresses as of November 14, 2026, no IPv6). A visit that names `Claude-Agent` from one of those addresses is
+    Claude; from anywhere else, treat it as copied. Sites behind their own CDN need the original client address
+    (`X-Forwarded-For`) for this check. In a field check on December 11, nearly all direct `Claude-Agent` visits came
+    from the listed addresses. It doesn't sign its requests.
   signals:
     names:
       status: works
