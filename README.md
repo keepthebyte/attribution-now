@@ -63,7 +63,7 @@ Deploy worker changes with `cd worker && npm run deploy`; schema changes with `n
 
 ## Privacy
 
-The worker logs `/t/*` requests only: time, path, query, `Referer`, user agent, `Sec-Fetch-*`, `Sec-Purpose`, country. It never stores IP addresses. Test pages are `noindex` (metadata and `X-Robots-Tag`) and `no-store`.
+The worker logs `/t/*` requests only: time, path, query, `Referer`, user agent, `Sec-Fetch-*`, `Sec-Purpose`, country. Since Dec 12, 2026 it also stores the client IP address (with its /48 or /24 prefix), to tell which network route an AI agent takes per request. Test pages are `noindex` (metadata and `X-Robots-Tag`) and `no-store`.
 
 ## License
 
