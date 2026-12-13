@@ -3,6 +3,16 @@
 # Every shipped improvement gets a thank_you line.
 entries:
   - date: 2026-12-13
+    lab: openai-chatgpt
+    type: change
+    title: A Dot keeps one home network and reopens its old tabs
+    text: >
+      In five more tasks, our Dot browsed unsigned from the same US home network whether the person connected from
+      the US or from London. Each task started with its browser reopening the Dot's earlier tabs, hidden, within
+      milliseconds. ChatGPT also fetched each link as `ChatGPT-User` 20 to 50 seconds before the browser opened it.
+    source_url: null
+    verified: true
+  - date: 2026-12-13
     lab: spacexsi-grok
     type: change
     title: Grok Bot signs when it browses through the person's computer

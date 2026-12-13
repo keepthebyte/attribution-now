@@ -109,6 +109,11 @@ agent:
     `t13d1517h2_8daaf6152771_cb7bf5808d99`) is the one current Chrome uses everywhere, so it doesn't single out Dots
     either. On December 7 a Dot came from the same provider again and ran the page's JavaScript, loading the data file our
     test page requests. Without the signature, a Dot's visit looks like a person on Linux.
+    In five tasks on December 13 the same Dot browsed from the same home network (one `/64` block at that US
+    provider), whether the person connected from the US or from London, so the address belongs to the Dot, not to
+    the person. At the start of each task its browser reopened the Dot's old tabs: five to seven earlier pages
+    loaded within a few dozen milliseconds, hidden and with no interaction. And before the browser opened a link,
+    ChatGPT fetched it 20 to 50 seconds earlier as `ChatGPT-User` for the link preview, also unsigned.
   signals:
     names:
       status: missing
@@ -119,7 +124,7 @@ agent:
       status: missing
       date: 2026-12-06
       method: manual
-      notes: "December 6, a Dot on ChatGPT Plus (web): none of 8 page loads in 3 runs carried `Signature-Agent` or `Signature`, and they came from a US home internet provider instead of OpenAI's network. On November 4, ChatGPT's cloud browser signed: the page load and all 11 analytics beacons carried `Signature-Agent: \"https://chatgpt.com\"` with an Ed25519 signature over `@authority`, `@method` and `signature-agent`, valid for one hour, with a new nonce on each request. Its key id matches the one key in the published directory. We didn't verify the signature itself. One run. OpenAI's allowlisting guide documents the same headers for its cloud browser."
+      notes: "December 6, a Dot on ChatGPT Plus (web): none of 8 page loads in 3 runs carried `Signature-Agent` or `Signature`, and they came from a US home internet provider instead of OpenAI's network. December 13: still unsigned in 5 more tasks, including on two sites where other agents sign. On November 4, ChatGPT's cloud browser signed: the page load and all 11 analytics beacons carried `Signature-Agent: \"https://chatgpt.com\"` with an Ed25519 signature over `@authority`, `@method` and `signature-agent`, valid for one hour, with a new nonce on each request. Its key id matches the one key in the published directory. We didn't verify the signature itself. One run. OpenAI's allowlisting guide documents the same headers for its cloud browser."
       source_url: https://help.openai.com/en/articles/11845367-chatgpt-works-cloud-browser-allowlisting
     tags:
       status: untested
