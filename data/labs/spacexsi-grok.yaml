@@ -8,7 +8,7 @@ what_works: >
   Grok Bot hands CAPTCHAs and human confirmation steps back to the person instead of bypassing them, according to its
   documentation.
 what_works_date: 2026-10-31
-seo_summary: "Grok Bot browses as plain Chrome on Linux with no agent name; it signs only when routed through the person's computer."
+seo_summary: "Grok Bot browses as plain Chrome on Linux with no agent name; some of its visits sign, and those come from home connections."
 assistant_note: We've tested Grok Bot's links in the iOS app. Regular Grok chat isn't tested yet.
 surfaces:
   - id: ios
@@ -30,9 +30,12 @@ agent:
     a desktop visitor. It read a JSON link through Exa's fetcher instead of its browser; those requests name and
     sign themselves as `ExaUser`. When a site blocks cloud computers, the person can turn on "Route traffic through
     this computer" in the desktop app; those visits come from the person's own internet connection and only while
-    that computer is online. On that route the browser signs with Web Bot Auth as `https://cursorusercontent.com`
-    (Grok Bot members sign in with Cursor accounts). By default it uses shared datacenter addresses that aren't
-    published, and our runs there carried no signature. Its terminal sends a plain `curl` user agent from the
+    that computer is online. The browser itself always runs on the Bot's cloud computer; the setting only changes
+    where its traffic leaves from. Some visits are signed with Web Bot Auth as `https://cursorusercontent.com`
+    (Grok Bot members sign in with Cursor accounts). The signed visits we have seen came from home internet
+    connections during the day, which fits the route through the person's own device, but no source says signing
+    depends on it. By default it uses shared datacenter addresses that aren't published, and our runs there carried
+    no signature. Its terminal sends a plain `curl` user agent from the
     same network. The browser renders with SwiftShader, a software GPU, which suggests a server but is common to other
     cloud browsers and doesn't identify Grok. The iOS app fetched URLs in the person's message with a
     `Grok%20Bot/… CFNetwork/…` user agent, apparently from the person's phone, and showed them as chips with the page
@@ -48,6 +51,6 @@ agent:
       finding: partial
       date: 2026-12-13
       source_url: https://forum.cursor.com/t/a-persistent-cursor-browser-generated-high-frequency-requests-against-my-cloudflare-worker/171434
-      notes: "Only when traffic is routed through the person's computer. A Cursor staff reply in that forum thread says requests signed `Signature-Agent: \"https://cursorusercontent.com\"` (Web Bot Auth, Ed25519) come from the browser in a Grok Bot member's cloud computer, and Grok's documentation describes the opt-in route (https://docs.grok.com/grok-bot/private-networks). We have not run that route ourselves. In our two runs on the default route (2026-11-06) there was no `Signature-Agent` or `Signature` header on the browser's or terminal's requests. The agent card it read came through Exa (`ExaUser/1.0`), signed as `https://exauser.crawler.exa.ai`."
+      notes: "Some visits only. A Cursor staff reply in that forum thread says requests signed `Signature-Agent: \"https://cursorusercontent.com\"` (Web Bot Auth, Ed25519) come from the browser in a Grok Bot member's cloud computer, the virtual machine Grok provides. Signed visits we have seen came from home internet connections during the day, which fits the opt-in route through the person's own device that Grok's documentation describes (https://docs.grok.com/grok-bot/private-networks); neither source says signing depends on that route. We have not run that route ourselves. In our two runs on the default route (2026-11-06) there was no `Signature-Agent` or `Signature` header on the browser's or terminal's requests. The agent card it read came through Exa (`ExaUser/1.0`), signed as `https://exauser.crawler.exa.ai`."
     tags:
       status: untested
