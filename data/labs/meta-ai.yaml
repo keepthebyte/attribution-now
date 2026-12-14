@@ -220,7 +220,8 @@ agent:
         - **Through home addresses** it signed nothing, not even on the sites it signs every time on its own network.
         - It isn't the CDN in front of the site: our site is behind Cloudflare and stays unsigned, and a signed site
           we tested is behind Akamai.
-        - CDN logs also show signed Muse visits from IPv4 addresses in `87.81.0.0/20`. None of our tasks used them,
+        - CDN logs also show signed Muse visits from IPv4 addresses in `87.81.224.0/19`, a block Fastly routes
+          (AS394192; corrected December 13, we had first listed `87.81.0.0/20`). None of our tasks used them,
           from a US or a UK exit. A scheduled task (December 13, 06:58 PT) used Muse's IPv6 network, so a background
           task doesn't explain them either. We don't know yet which Muse users or features they serve.
 
