@@ -3,6 +3,15 @@
 # Every shipped improvement gets a thank_you line.
 entries:
   - date: 2026-12-13
+    lab: spacexsi-grok
+    type: change
+    title: Grok Bot reads pages with a named fetcher
+    text: >
+      In CDN logs, an HTTP fetcher named `Cursor-GrokBot-HTTP/1.0` read pages on hundreds of sites a day from the cloud
+      addresses Cursor publishes, unsigned and without a browser. Grok Bot's browser itself still sends no name.
+    source_url: https://cursor.com/docs/ips.json
+    verified: false
+  - date: 2026-12-13
     lab: meta-ai
     type: change
     title: Muse sometimes claims Windows

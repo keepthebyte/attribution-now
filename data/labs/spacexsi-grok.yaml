@@ -40,6 +40,8 @@ agent:
     cloud browsers and doesn't identify Grok. The iOS app fetched URLs in the person's message with a
     `Grok%20Bot/… CFNetwork/…` user agent, apparently from the person's phone, and showed them as chips with the page
     title. That's a link preview and not a Bot visit.
+    Grok Bot also reads pages without its browser: an HTTP fetcher named `Cursor-GrokBot-HTTP/1.0`, from the
+    AWS addresses Cursor publishes for its cloud agents (`https://cursor.com/docs/ips.json`), unsigned.
   signals:
     names:
       status: missing
@@ -54,3 +56,30 @@ agent:
       notes: "Some visits only. A Cursor staff reply in that forum thread says requests signed `Signature-Agent: \"https://cursorusercontent.com\"` (Web Bot Auth, Ed25519) come from the browser in a Grok Bot member's cloud computer, the virtual machine Grok provides. Signed visits we have seen came from home internet connections during the day, which fits the opt-in route through the person's own device that Grok's documentation describes (https://docs.grok.com/grok-bot/private-networks); neither source says signing depends on that route. We have not run that route ourselves. In our two runs on the default route (2026-11-06) there was no `Signature-Agent` or `Signature` header on the browser's or terminal's requests. The agent card it read came through Exa (`ExaUser/1.0`), signed as `https://exauser.crawler.exa.ai`."
     tags:
       status: untested
+  field_notes:
+    - date: 2026-12-13
+      title: "Field check, December 13, 2026: Grok Bot's page fetcher"
+      body: |
+        Cursor publishes the addresses its cloud agents use (`https://cursor.com/docs/ips.json`). We looked for them in
+        one week of CDN logs we can read (December 6 to 12) to see whether Grok Bot's cloud computer shows up there.
+
+        #### 1. A fetcher that names itself
+
+        The clearest trace was a plain HTTP client with the user agent `Cursor-GrokBot-HTTP/1.0`: no browser, no
+        JavaScript, no Web Bot Auth signature. It came from a handful of those addresses each day and read pages on
+        hundreds of different sites a day. It behaves like the page readers other assistants use (`ChatGPT-User`,
+        `Claude-User`): it fetches a page to read it, not to browse for the person. A site can recognize it by the
+        user agent and confirm it against Cursor's address list.
+
+        #### 2. Probably also a browser, unsigned
+
+        From the same addresses, a small amount of traffic looked like a real browser: standard Chrome 157 on Linux,
+        the version family Grok Bot's signed browser used, with no signature. It could be Grok Bot browsing on its
+        default route, but Cursor's own coding agents run browsers on the same cloud machines, so we can't tell them
+        apart.
+
+        #### Limits of this check
+
+        This comes from CDN logs, not from a lab run: we haven't seen the fetcher in a task we ran ourselves, and
+        nothing public documents it. Most other traffic from these addresses was bots and scrapers that people run
+        on Cursor's cloud, not Grok Bot.
