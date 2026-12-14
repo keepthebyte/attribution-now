@@ -66,6 +66,9 @@ agent:
     some sites every time and on others, ours included, never. In about a third of tasks it browsed through home
     internet providers near the user's own location and signed nothing. Unsigned, the browser claims Chrome on
     Linux x86_64 and sends only the "Chromium" brand in `Sec-CH-UA`, where Chrome also sends "Google Chrome".
+    On some sites it wears a second face: Chrome on Windows with a "Google Chrome" brand list and the platform hint
+    "Windows", from the same networks and with the same TLS fingerprint. Signed visits show both faces; unsigned,
+    the Windows face can't be told apart from a person.
   signals:
     names:
       status: missing
@@ -244,6 +247,40 @@ agent:
         One account, one evening and one morning, 31 tasks in all, and a tester behind a VPN. The share of tasks on each
         route changed within the evening, so treat it as a range, not a rate. We read the `Signature-Agent` header in
         the logs and did not verify the signatures. Meta can change any of this at any time.
+    - date: 2026-12-13
+      title: "Field check, December 13, 2026: Muse's Windows face"
+      body: |
+        Every Muse task in our lab used the same browser identity: Chrome 158 on Linux x86_64, with only the
+        "Chromium" brand in `Sec-CH-UA`. In CDN logs we can read, a minority of the visits signed as
+        `https://muse.ai` claim something else: Chrome 158 on Windows. We looked at one week of signed visits
+        (December 6 to 12) to see when Muse switches.
+
+        #### 1. It depends on the site and the route, not the time
+
+        The Windows face appears on a limited set of sites, and on those it appears every day, alongside the Linux
+        face. It is most common on visits from Muse's own IPv6 network, less common from Cloudflare IPv4, and rare
+        from its third network. The hour, the referrer and whether the site sits behind its own CDN made no
+        difference.
+
+        #### 2. It is most likely a disguise
+
+        Both faces negotiate TLS the same way: on requests that reached the CDN directly, the Windows and Linux visits
+        used the same two JA4 fingerprints. Where every header is logged, the Windows face also changes the client
+        hints: `Sec-CH-UA-Platform: "Windows"` and a brand list that includes "Google Chrome", where the Linux face
+        sends `"Linux"` and only "Chromium". A Chromium build does not call itself Google Chrome by itself, so the user
+        agent and the client hints are rewritten together. Chrome's JA4 is the same on every operating system, so
+        this is strong evidence, not proof that no Windows machine is involved.
+
+        #### What this means for a site
+
+        A signed visit tells you it is Muse whatever operating system it claims. An unsigned visit with the Windows
+        face looks like any person on Windows Chrome: neither the user agent, the client hints nor the TLS
+        fingerprint sets it apart. Of the traits listed above, only the network still points to Muse.
+
+        #### Limits of this check
+
+        This comes from CDN logs, not from our lab: we haven't yet caught the Windows face in a task we ran. We read
+        the `Signature-Agent` header and did not verify the signatures.
   poppy:
     discovers:
       status: works
