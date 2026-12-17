@@ -82,7 +82,9 @@ agent:
   source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers#google-agent
   summary: >
     Gemini Agent browses and acts for one person in a remote browser on Google's infrastructure, after the person
-    allows it. Google calls this user agent Google-Agent.
+    allows it. Google calls this user agent Google-Agent. A new version, with its own Agent tab in Gemini, began rolling
+    out on December 14, 2026 in the US, Canada, Australia and South Korea. In our December 16 test it filled in a contact
+    form by itself, then asked the person to approve before it sent the form.
   recognize: >
     The user agent is a Linux or Android Chrome one with `compatible; Google-Agent` and a link to Google's docs
     added. It comes from the IP ranges Google publishes in `user-triggered-agents.json`, which lets you check the
@@ -90,22 +92,25 @@ agent:
     `Signature` and `Signature-Input` labeled `g`, and the keys are at
     `agent.bot.goog/.well-known/http-message-signatures-directory`. Google's allowlisting guide asks sites to check
     the name and the IP range, verify the signature when one is present, and skip bot challenges for verified
-    requests. Our November 29 run was signed and the signature verified. The October 31 run wasn't signed. Both runs
-    ran the page's JavaScript, so analytics tags see it.
+    requests. Our November 29 run was signed and the signature verified. The October 31 run wasn't signed. On December 16
+    every request was signed, including scripts and a form. In its browser it runs the page's JavaScript, so analytics
+    tags can see it. It can also fetch a page without its browser, if the person turns on network access. That request
+    has a shorter user agent, `Mozilla/5.0 (compatible; Google-Agent; …)` with no `Chrome/`, and runs no JavaScript, so
+    only server and CDN logs show it. Match on `Google-Agent`, not on the full browser string.
   signals:
     names:
       status: works
-      date: 2026-11-29
+      date: 2026-12-16
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/156.0.8078.79 …`, from Google's network (AS396178). No `Sec-CH-UA` brands, `Accept-Language: en`. Same on 2026-10-31. Two runs."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/156.0.8078.79 …`, from Google's network (AS396178). No `Sec-CH-UA` brands, `Accept-Language: en`. Same on 2026-10-31. On 2026-12-16 the version was 156.0.8078.149 and `Sec-CH-UA` listed Google Chrome and Chromium 156. A direct fetch that day sent only `Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)`, from the same network."
     signs:
       status: works
-      date: 2026-11-29
+      date: 2026-12-16
       method: manual
-      notes: "The page load carried `Signature-Agent: g=\"https://agent.bot.goog\"` with an Ed25519 signature labeled `g` over `@target-uri`, `@method` and `signature-agent`, keyid `DYiMjA`, valid for five minutes, tag `web-bot-auth`. We verified it against the key in Google's directory. The 2026-10-31 run carried no signature, so Google may sign only some requests while it tests."
+      notes: "The page load carried `Signature-Agent: g=\"https://agent.bot.goog\"` with an Ed25519 signature labeled `g` over `@target-uri`, `@method` and `signature-agent`, keyid `DYiMjA`, valid for five minutes, tag `web-bot-auth`. We verified it against the key in Google's directory. The 2026-10-31 run carried no signature, so Google may sign only some requests while it tests. On 2026-12-16 every request we logged carried the `g=` header, in the browser and in a direct fetch; we didn't verify those signatures."
       source_url: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent
     tags:
       status: missing
-      date: 2026-11-29
+      date: 2026-12-16
       method: manual
-      notes: "Opened the URL we gave it with only our own `?run=` parameter. No `utm_*` parameter was added and there was no referrer (`Sec-Fetch-Site: none`), so analytics count the visit as Direct. One run."
+      notes: "Opened the URL we gave it with only our own `?run=` parameter. No `utm_*` parameter was added and there was no referrer (`Sec-Fetch-Site: none`), so analytics count the visit as Direct. Same on 2026-12-16; pages it reached by clicking links carried our own site as the referrer."
