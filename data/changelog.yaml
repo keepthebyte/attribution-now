@@ -2,6 +2,28 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-16
+    lab: google-gemini
+    type: change
+    title: Gemini's agent can also fetch pages without a browser
+    text: >
+      In our December 16 test of Gemini's new Agent tab, its cloud browser sent the usual `Google-Agent` user agent with
+      Chrome on Linux. After we turned on network access for its remote computer, it also fetched a page directly, with
+      the shorter `Mozilla/5.0 (compatible; Google-Agent; …)`. Both came signed as `https://agent.bot.goog`, from Google's
+      network (AS396178). The direct fetch runs no JavaScript, so analytics tags miss it. Match on `Google-Agent` alone to
+      catch both.
+    source_url: null
+    verified: true
+  - date: 2026-12-16
+    lab: google-gemini
+    type: change
+    title: Gemini's agent asks before it sends a form
+    text: >
+      On our test shop, Gemini's agent compared three products, reported every price and code correctly, and filled in the
+      contact form. Then it stopped and asked the person to approve the send. The form arrived once they did, minutes
+      after the page had loaded. A slow or missing submit can mean a person hasn't answered yet. One run.
+    source_url: null
+    verified: true
   - date: 2026-12-13
     lab: spacexsi-grok
     type: change
