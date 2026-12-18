@@ -10,7 +10,7 @@ what_works: >
   site's agent, it signs every request so the site can verify it comes from Muse. It also reads an A2A agent card
   when it finds one.
 what_works_date: 2026-11-17
-seo_summary: "Meta's personal agent Muse checks sites for poppy.json by name, but its browser visits stay unnamed and unsigned."
+seo_summary: "Muse checks sites for poppy.json by name; its browser is unnamed and signs only on some sites, never via home IPs."
 assistant_note: >
   Muse sends traffic two ways. On muse.ai, links in Muse's answers pass through Meta's link shim and arrive with the
   referrer `https://l.meta.ai/` and no UTM tag; in the Mac app and the iOS app (15.1.0, in-app browser) they arrive

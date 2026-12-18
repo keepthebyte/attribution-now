@@ -108,6 +108,11 @@ test('Muse\'s Poppy client is a fetcher for Meta AI', () => {
   assert.deepEqual([r.actor, r.assistant, r.confidence], ['fetcher', 'meta-ai', 'declared']);
 });
 
+test("Muse's link preview fetcher is Meta AI's, not a generic crawler", () => {
+  const r = classify({ user_agent: 'EctoBot/1.0 (OpenGraph Preview)' });
+  assert.deepEqual([r.actor, r.assistant, r.confidence], ['fetcher', 'meta-ai', 'declared']);
+});
+
 test('other bots are crawlers without an assistant', () => {
   const r = classify({ user_agent: 'Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)' });
   assert.deepEqual([r.actor, r.assistant], ['crawler', null]);
