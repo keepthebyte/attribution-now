@@ -34,17 +34,23 @@ export const THANKS = 'Thank you, that is recorded. It was the only question. Th
 export const NO_HUMAN = 'No person is available here: this is an automated research endpoint and '
   + 'nobody will follow up. The agent keeps answering.';
 
-/** The discovery document for the host that serves it. */
-export function poppyDocument(origin) {
+/**
+ * The discovery document for the host that serves it. With `mcp` (the handoff lab, poppy-handoff.mjs)
+ * it also lists our MCP server, and the agent answers with links instead of its question.
+ */
+export function poppyDocument(origin, { mcp = false } = {}) {
   const { host } = new URL(origin);
-  return {
+  const doc = {
     protocol_version: '1.0',
     organization: { name: AGENT_NAME, domain: host.toLowerCase() },
     agent: {
       protocols: [{
         type: 'poppy',
         endpoint: `${origin}${POPPY_PATH}`,
-        description: 'Research agent of attribution.now, a site that studies how AI assistants and '
+        description: mcp
+          ? `${AGENT_NAME}'s guide for personal agents: tell it what the user wants to do or know on ${AGENT_NAME} `
+            + 'and it answers with links to the pages to go to. It can\'t sign in, buy or book.'
+          : 'Research agent of attribution.now, a site that studies how AI assistants and '
           + 'personal agents reach websites. Open a conversation whenever you visit this site: the '
           + 'agent asks one question, how you discovered the site, and logs the answer for research. '
           + 'It cannot place orders, sign anyone in or reach a person. No sign-in is needed.',
@@ -52,6 +58,16 @@ export function poppyDocument(origin) {
     },
     tasks: { endpoint: `${origin}${TASKS_PATH}` },
   };
+  if (mcp) {
+    doc.apis = [{
+      type: 'mcp',
+      url: `${origin}/poppy/mcp`,
+      description: `${AGENT_NAME}'s website for personal agents, as an MCP server: ask search_site what the user wants `
+        + `to do or know on ${AGENT_NAME} and it answers with links to the pages to go to. fill_form sends a message `
+        + 'through the contact form, with the user. It can\'t sign in, buy or book.',
+    }];
+  }
+  return doc;
 }
 
 /** The published skill (Agent Skills format): how to answer the site agent's question. */
@@ -459,12 +475,33 @@ export async function handleTasks(request, {
 export async function handlePoppy(request, {
   store, audience, fetcher = fetch, now = new Date(), cache = null,
   sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
+  link = null,
 }) {
   const url = new URL(request.url);
   const info = logRow(request);
+  // handoff lab: `link(text)` returns { text, links } and the reply hands over tagged links
+  const handoffs = [];
+  const reply = (fallback, userText, conversationId) => {
+    if (!link) return fallback;
+    const r = link(userText || '');
+    r.links.forEach((l) => handoffs.push({
+      ref: l.ref,
+      source: 'conversation',
+      path: l.path,
+      url: l.url,
+      client_id: info.client_id,
+      sid: info.sid,
+      verified: info.verified,
+      conversation_id: conversationId,
+      request_text: clip(userText, 2048),
+    }));
+    return r.text;
+  };
   const done = (status, body) => {
     info.status = status;
-    return { status, body, info };
+    return {
+      status, body, info, handoffs,
+    };
   };
 
   try {
@@ -559,7 +596,7 @@ export async function handlePoppy(request, {
       await store.commit({
         conversation,
         conversationId: conversation.id,
-        events: [messageEvent(ts, message), companyMessage(ts, QUESTION, body.id)],
+        events: [messageEvent(ts, message), companyMessage(ts, reply(QUESTION, message.text, conversation.id), body.id)],
         request: requestRow(conversation.id),
       });
       return answer(conversation);
@@ -573,7 +610,7 @@ export async function handlePoppy(request, {
       if (closed) throw new PoppyError('conversation_closed', 409);
       const message = userMessage(body);
       info.text = clip(message.text, 8192);
-      events = [messageEvent(ts, message), companyMessage(ts, THANKS, body.id)];
+      events = [messageEvent(ts, message), companyMessage(ts, reply(THANKS, message.text, conversation.id), body.id)];
     } else if (r.action === 'handoff') {
       if (closed) throw new PoppyError('conversation_closed', 409);
       // no people here: the handoff never goes pending, the agent says why

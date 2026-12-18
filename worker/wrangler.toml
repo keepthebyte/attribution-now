@@ -17,6 +17,9 @@ POPPY_GATEWAY = "https://m.adobe.io"
 # the gateway's service id for this site: eds-<owner>--<repo> on Edge Delivery
 # (an AEM Cloud Service site sends its program/environment instead, e.g. cm-p91957-e887971)
 POPPY_AEM_SERVICE = "eds-keepthebyte--attribution-now"
+# Poppy handoff lab (poppy-handoff.mjs): "on" serves our own poppy.json with an MCP server instead of the
+# gateway's, and tags every handed-over link with ?poppy_ref= and #poppy_ref=. "off" = the gateway again.
+POPPY_HANDOFF = "on"
 # PUSH_INVALIDATION = "disabled"
 # ORIGIN_AUTHENTICATION is a secret: wrangler secret put ORIGIN_AUTHENTICATION
 

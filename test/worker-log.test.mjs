@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath,
+  beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath, poppySid,
 } from '../worker/src/log.mjs';
 
 const HIT = '123e4567-e89b-12d3-a456-426614174000';
@@ -97,4 +97,18 @@ test('ipInfo: family and /48 or /24 prefix', async () => {
   assert.deepEqual(ipInfo('2606:54c1::1'), { ip: '2606:54c1::1', ip_family: 6, ip_prefix: '2606:54c1:0::/48' });
   assert.deepEqual(ipInfo('104.28.1.9'), { ip: '104.28.1.9', ip_family: 4, ip_prefix: '104.28.1.0/24' });
   assert.deepEqual(ipInfo(null), { ip: null, ip_family: null, ip_prefix: null });
+});
+
+test('a Poppy-Session header on any request is logged with its claimed sid, unverified', () => {
+  const payload = Buffer.from(JSON.stringify({ sid: 'sid-42', sub: 'u' })).toString('base64url');
+  const req = new Request('https://attribution.now/labs/meta-ai?poppy_ref=abcdefghjk', {
+    headers: { 'poppy-session': `eyJhbGciOiJFUzI1NiJ9.${payload}.sig` },
+  });
+  const rec = hitRecord(req, HIT);
+  assert.equal(rec.poppy_session, 1);
+  assert.equal(rec.poppy_sid, 'sid-42');
+  assert.equal(rec.query, '?poppy_ref=abcdefghjk');
+  assert.equal(poppySid('not a token'), null);
+  const plain = hitRecord(new Request('https://attribution.now/'), HIT);
+  assert.deepEqual([plain.poppy_session, plain.poppy_sid], [0, null]);
 });
