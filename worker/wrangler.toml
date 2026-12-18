@@ -19,7 +19,7 @@ POPPY_GATEWAY = "https://m.adobe.io"
 POPPY_AEM_SERVICE = "eds-keepthebyte--attribution-now"
 # Poppy handoff lab (poppy-handoff.mjs): "on" serves our own poppy.json with an MCP server instead of the
 # gateway's, and tags every handed-over link with ?poppy_ref= and #poppy_ref=. "off" = the gateway again.
-POPPY_HANDOFF = "on"
+POPPY_HANDOFF = "off"
 # PUSH_INVALIDATION = "disabled"
 # ORIGIN_AUTHENTICATION is a secret: wrangler secret put ORIGIN_AUTHENTICATION
 
