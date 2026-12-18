@@ -119,3 +119,35 @@ test('link previews are fetchers, not people', () => {
   });
   assert.equal(classify({ user_agent: 'WhatsApp/2.23.20.0' }).actor, 'fetcher');
 });
+
+test("Google-Agent's direct fetch is a fetcher, its browser an agent", () => {
+  const fetch = 'Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)';
+  assert.deepEqual(classify({ user_agent: fetch }), {
+    actor: 'fetcher', assistant: 'google-gemini', confidence: 'declared', evidence: ['ua:Google-Agent-fetch'],
+  });
+  const signed = classify({ user_agent: fetch, signature_agent: 'g="https://agent.bot.goog"', signed: 1 });
+  assert.deepEqual([signed.actor, signed.assistant, signed.confidence], ['fetcher', 'google-gemini', 'signed']);
+});
+
+test('Muse and Grok Bot signatures name their assistant', () => {
+  const muse = classify({
+    user_agent: LINUX, sec_ch_ua: CHROMIUM_ONLY, signature_agent: '"https://muse.ai"', signed: 1,
+  });
+  assert.deepEqual([muse.actor, muse.assistant], ['agent-hosted', 'meta-ai']);
+  // Muse's Windows face: unsigned it looks like a person
+  const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+  assert.equal(classify({
+    user_agent: WINDOWS, sec_ch_ua: GOOGLE_CHROME, signature_agent: '"https://muse.ai"', signed: 1,
+  }).assistant, 'meta-ai');
+  assert.equal(classify({ user_agent: WINDOWS, sec_ch_ua: GOOGLE_CHROME }).actor, 'human');
+  const grok = classify({
+    user_agent: MAC, sec_ch_ua: GOOGLE_CHROME, signature_agent: '"https://cursorusercontent.com"', signed: 1,
+  });
+  assert.deepEqual([grok.actor, grok.assistant], ['agent-hosted', 'spacexsi-grok']);
+});
+
+test("Grok Bot's HTTP fetcher is Grok's, not a generic crawler", () => {
+  assert.deepEqual(classify({ user_agent: 'Cursor-GrokBot-HTTP/1.0' }), {
+    actor: 'fetcher', assistant: 'spacexsi-grok', confidence: 'declared', evidence: ['ua:Cursor-GrokBot-HTTP'],
+  });
+});
