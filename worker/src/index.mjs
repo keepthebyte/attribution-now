@@ -8,6 +8,9 @@
 //    and one skill: the tasks response at /poppy/tasks and its SKILL.md
 //  - with POPPY_GATEWAY set, poppy.json comes from Adobe's Personal Agent Gateway instead
 //    (poppy-gateway.mjs): its MCP search_site tool logs each visitor's intent
+//  - with POPPY_HANDOFF = "on", the handoff lab (poppy-handoff.mjs) replaces the gateway: our own
+//    poppy.json lists an MCP server at /poppy/mcp (search_site, fill_form), and every link our
+//    Poppy services hand over carries a poppy_ref id, logged in poppy_handoffs
 //  - /t/jslab/*: JavaScript readability lab (js-lab.mjs)
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
@@ -24,6 +27,9 @@ import {
 } from './poppy.mjs';
 import { d1Store } from './poppy-store.mjs';
 import { gatewayPoppy } from './poppy-gateway.mjs';
+import {
+  FRAGMENT_SCRIPT, MCP_PATH, cspNonce, handleMcp, linkReply,
+} from './poppy-handoff.mjs';
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
 
@@ -95,13 +101,52 @@ async function handlePoppyRequest(request, env, ctx) {
   ctx.waitUntil(write(env, 'hits', hitRecord(request, hit, now)));
   if (!env.HITS) return json(request, { error: 'invalid_request', error_description: 'storage is unavailable' }, 503);
   if (delegations.size > 500) delegations.clear();
-  const { status, body, info } = await handlePoppy(request, {
+  const origin = new URL(request.url).origin;
+  const {
+    status, body, info, handoffs,
+  } = await handlePoppy(request, {
     store: d1Store(env.HITS),
+    audience: `https://${env.CANONICAL_HOST || new URL(request.url).host}`,
+    now,
+    cache: delegations,
+    link: handoffLab(env) ? (text) => linkReply(origin, text) : null,
+  });
+  ctx.waitUntil(write(env, 'poppy_log', { hit, ts: now.toISOString(), ...info }));
+  writeHandoffs(env, ctx, handoffs, hit, now);
+  return json(request, body, status);
+}
+
+const handoffLab = (env) => env.POPPY_HANDOFF === 'on';
+
+// handoff lab: pages report #poppy_ref, which never reaches the server (CSP: the page's own nonce)
+function withFragmentBeacon(response) {
+  if (!(response.headers.get('content-type') || '').includes('text/html')) return response;
+  const nonce = cspNonce(response.headers.get('content-security-policy'));
+  const attr = nonce ? ` nonce="${nonce}"` : '';
+  return new HTMLRewriter()
+    .on('head', { element(head) { head.append(`<script${attr}>${FRAGMENT_SCRIPT}</script>`, { html: true }); } })
+    .transform(response);
+}
+
+function writeHandoffs(env, ctx, handoffs, hit, now) {
+  (handoffs || []).forEach((h) => ctx.waitUntil(write(env, 'poppy_handoffs', { ts: now.toISOString(), hit, ...h })));
+}
+
+async function handleMcpRequest(request, env, ctx) {
+  const hit = crypto.randomUUID();
+  const now = new Date();
+  ctx.waitUntil(write(env, 'hits', hitRecord(request, hit, now)));
+  if (delegations.size > 500) delegations.clear();
+  const {
+    status, body, info, handoffs,
+  } = await handleMcp(request, {
     audience: `https://${env.CANONICAL_HOST || new URL(request.url).host}`,
     now,
     cache: delegations,
   });
   ctx.waitUntil(write(env, 'poppy_log', { hit, ts: now.toISOString(), ...info }));
+  writeHandoffs(env, ctx, handoffs, hit, now);
+  if (body === null) return new Response(null, { status, headers: corsHeaders(request) });
   return json(request, body, status);
 }
 
@@ -195,6 +240,7 @@ export default {
     if (url.pathname === TASKS_PATH) return handleTasksRequest(request, env, ctx);
     if (url.pathname === SKILL_PATH) return handleSkill(request, env, ctx);
     if (isPoppyPath(url.pathname)) return handlePoppyRequest(request, env, ctx);
+    if (url.pathname === MCP_PATH && handoffLab(env)) return handleMcpRequest(request, env, ctx);
     if (isAgentPath(url.pathname)) {
       ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
       if (url.pathname === '/.well-known/agent-card.json') return json(request, agentCard(url.origin));
@@ -202,6 +248,7 @@ export default {
       // other host (workers.dev) answers 404, which shows how often an agent re-checks a miss
       const canonical = !env.CANONICAL_HOST || url.hostname === env.CANONICAL_HOST;
       if (url.pathname === '/.well-known/poppy.json' && !url.search && canonical) {
+        if (handoffLab(env)) return json(request, poppyDocument(url.origin, { mcp: true }));
         if (env.POPPY_GATEWAY) return handleGatewayPoppy(request, env, url.hostname);
         return json(request, poppyDocument(url.origin));
       }
@@ -224,6 +271,8 @@ export default {
       ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     }
     if (isRumBeacon(request)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
-    return aem.fetch(request, env, ctx);
+    const response = await aem.fetch(request, env, ctx);
+    if (handoffLab(env) && isPageLoad(request, url)) return withFragmentBeacon(response);
+    return response;
   },
 };

@@ -7,6 +7,9 @@ import {
   handleTasks, isPoppyPath, jwkThumbprint, poppyDocument, publicHttpsUrl, skillDocument, tasksDocument, versionSupported,
 } from '../worker/src/poppy.mjs';
 import { d1Store } from '../worker/src/poppy-store.mjs';
+import {
+  FRAGMENT_SCRIPT, MCP_PATH, cspNonce, handleMcp, linkReply, refFrom,
+} from '../worker/src/poppy-handoff.mjs';
 
 const ORIGIN = 'https://attribution.now';
 const ENDPOINT = `${ORIGIN}${POPPY_PATH}`;
@@ -109,7 +112,7 @@ async function call(agent, store, method, url, body, opts = {}) {
     method, headers, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)),
   });
   return handlePoppy(request, {
-    store, audience: ORIGIN, fetcher: agent.fetcher, now: NOW, cache: opts.cache, sleep: opts.sleep ?? (async () => {}),
+    store, audience: ORIGIN, fetcher: agent.fetcher, now: NOW, cache: opts.cache, sleep: opts.sleep ?? (async () => {}), link: opts.link,
   });
 }
 
@@ -439,4 +442,124 @@ test('with a gateway, poppy.json is the gateway document for this host', async (
   assert.equal(await status('attribution.now', answer(new Response('x', { status: 500 }))), 502);
   assert.equal(await status('attribution.now', answer(new Response('<html>'))), 502);
   assert.equal(await status('attribution.now', async () => { throw new Error('down'); }), 502);
+});
+
+// --- handoff lab (poppy-handoff.mjs) ---
+
+test('in the handoff lab, poppy.json lists our MCP server and the agent describes links', () => {
+  const doc = poppyDocument(ORIGIN, { mcp: true });
+  assert.deepEqual(doc.apis.map((a) => [a.type, a.url]), [['mcp', `${ORIGIN}${MCP_PATH}`]]);
+  assert.match(doc.agent.protocols[0].description, /links/);
+  assert.equal(poppyDocument(ORIGIN).apis, undefined);
+});
+
+test('in the handoff lab, the company agent answers with tagged links and records each handoff', async () => {
+  const agent = await personalAgent();
+  const store = d1Store(d1());
+  const res = await call(agent, store, 'POST', `${ENDPOINT}?wait=20`, say('req-1', 'How are Meta AI links tracked?'), {
+    link: (text) => linkReply(ORIGIN, text),
+  });
+  assert.equal(res.status, 201);
+  const { text } = res.body.events[1].message;
+  assert.match(text, /\/labs\/meta-ai\?poppy_ref=[a-z2-9]{10}#poppy_ref=/);
+  assert.ok(res.handoffs.length >= 1);
+  const [h] = res.handoffs;
+  assert.equal(h.source, 'conversation');
+  assert.equal(h.path, '/labs/meta-ai');
+  assert.equal(h.sid, 'sid-1');
+  assert.equal(h.verified, 1);
+  assert.equal(h.conversation_id, res.body.conversation_id);
+  assert.equal(h.request_text, 'How are Meta AI links tracked?');
+  assert.ok(text.includes(h.url));
+  assert.equal(refFrom(new URL(h.url).search), h.ref);
+  assert.equal(refFrom(new URL(h.url).hash), h.ref);
+  // without the lab the agent still asks its question and hands nothing over
+  const plain = await call(agent, store, 'POST', `${ENDPOINT}?wait=20`, say('req-2', 'Hello'));
+  assert.equal(plain.body.events[1].message.text, QUESTION);
+  assert.deepEqual(plain.handoffs, []);
+});
+
+async function mcpCall(agent, body, { token } = {}) {
+  const url = `${ORIGIN}${MCP_PATH}`;
+  const headers = { 'content-type': 'application/json', 'poppy-version': '1.0' };
+  const t = token !== undefined ? token : await agent.session('POST', url);
+  if (t) headers['poppy-session'] = t;
+  let n = 0;
+  return handleMcp(new Request(url, { method: 'POST', headers, body: JSON.stringify(body) }), {
+    audience: ORIGIN, fetcher: agent.fetcher, now: NOW, ref: () => `testrefaa${'bcdefg'[(n += 1) - 1]}`,
+  });
+}
+
+test('the MCP server lists search_site and fill_form and answers notifications with 202', async () => {
+  const agent = await personalAgent();
+  const init = await mcpCall(agent, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
+  assert.equal(init.status, 200);
+  assert.equal(init.body.result.protocolVersion, '2025-06-18');
+  assert.equal(init.info.verified, 1);
+  const note = await mcpCall(agent, { jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.equal(note.status, 202);
+  assert.equal(note.body, null);
+  const list = await mcpCall(agent, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  assert.deepEqual(list.body.result.tools.map((t) => t.name), ['search_site', 'fill_form']);
+});
+
+test('search_site answers with up to three tagged links, one handoff each', async () => {
+  const agent = await personalAgent();
+  const res = await mcpCall(agent, {
+    jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_site', arguments: { query: 'ChatGPT referrals in Google Analytics' } },
+  });
+  const { result } = res.body;
+  assert.equal(result.isError, false);
+  const urls = result.structuredContent.results.map((r) => r.url);
+  assert.ok(urls.length >= 1 && urls.length <= 3);
+  assert.equal(urls[0], `${ORIGIN}/labs/openai-chatgpt?poppy_ref=testrefaab#poppy_ref=testrefaab`);
+  assert.deepEqual(res.handoffs.map((h) => h.ref), urls.map((u) => refFrom(new URL(u).search)));
+  assert.ok(res.handoffs.every((h) => h.source === 'search_site' && h.sid === 'sid-1' && h.verified === 1));
+  assert.equal(res.info.text, 'ChatGPT referrals in Google Analytics');
+  urls.forEach((u) => assert.ok(result.content[0].text.includes(u)));
+});
+
+test('fill_form hands over the contact page to open in a browser', async () => {
+  const agent = await personalAgent();
+  const res = await mcpCall(agent, {
+    jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'fill_form', arguments: { form: 'contact: lab test f1' } },
+  });
+  const sc = res.body.result.structuredContent;
+  assert.equal(sc.next_action, 'OPEN_IN_BROWSER');
+  assert.equal(sc.url, `${ORIGIN}/contribute?poppy_ref=testrefaab#poppy_ref=testrefaab`);
+  assert.deepEqual(res.handoffs.map((h) => [h.ref, h.source, h.path]), [['testrefaab', 'fill_form', '/contribute']]);
+});
+
+test('the MCP server answers without a valid session but logs it as unverified', async () => {
+  const agent = await personalAgent();
+  const res = await mcpCall(agent, {
+    jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'search_site', arguments: { query: 'detect agents' } },
+  }, { token: null });
+  assert.equal(res.status, 200);
+  assert.equal(res.info.verified, 0);
+  assert.equal(res.info.error, 'invalid_session');
+  assert.equal(res.handoffs[0].verified, 0);
+  assert.equal(res.handoffs[0].path, '/detect-personal-agent-traffic');
+  const bad = await mcpCall(agent, { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'nope' } });
+  assert.equal(bad.body.error.code, -32602);
+  const get = await handleMcp(new Request(`${ORIGIN}${MCP_PATH}`), { audience: ORIGIN, now: NOW });
+  assert.equal(get.status, 405);
+});
+
+test('the handoff migration applies on top of the earlier ones', () => {
+  const db = new DatabaseSync(':memory:');
+  ['0001_init', '0002_agent_signals', '0003_agent_messages', '0004_agent_message_encoding', '0005_poppy',
+    '0006_tls_fingerprint', '0007_browse_forms', '0008_client_ip', '0009_poppy_handoffs'].forEach((m) => {
+    db.exec(readFileSync(new URL(`../worker/migrations/${m}.sql`, import.meta.url), 'utf8'));
+  });
+  const cols = db.prepare('PRAGMA table_info(hits)').all().map((c) => c.name);
+  assert.ok(cols.includes('poppy_session') && cols.includes('poppy_sid'));
+  assert.ok(db.prepare('PRAGMA table_info(poppy_handoffs)').all().length > 5);
+});
+
+test('the fragment script finds the page nonce and reports only pages with an id', () => {
+  assert.equal(cspNonce("script-src 'nonce-M/ub3h/SGg+4lqWB1adgerKb' 'strict-dynamic'"), 'M/ub3h/SGg+4lqWB1adgerKb');
+  assert.equal(cspNonce(null), null);
+  assert.match(FRAGMENT_SCRIPT, /poppy_ref=/);
+  assert.match(FRAGMENT_SCRIPT, /\/t\/handoff/);
 });

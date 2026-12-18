@@ -31,6 +31,22 @@ export function ipInfo(ip) {
   return { ip: ip.slice(0, 64), ip_family: 4, ip_prefix: o.length === 4 ? `${o[0]}.${o[1]}.${o[2]}.0/24` : null };
 }
 
+/**
+ * The `sid` claim of a Poppy-Session token, read without verifying it (logging only: does a
+ * personal agent send its session on page fetches?). Null when absent or unreadable.
+ */
+export function poppySid(token) {
+  if (typeof token !== 'string') return null;
+  try {
+    const part = token.trim().split('.')[1];
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    const sid = JSON.parse(json)?.sid;
+    return typeof sid === 'string' ? sid.slice(0, 256) : null;
+  } catch {
+    return null;
+  }
+}
+
 const helloLen = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
 
 /** Row for the hits table. Includes the client address (cf-connecting-ip) since Dec 12, 2026 (lab route analysis). */
@@ -71,6 +87,9 @@ export function hitRecord(request, hit, now = new Date()) {
     tls_hello_len: helloLen(request.cf?.tlsClientHelloLength),
     tls_ciphers_sha1: clip(request.cf?.tlsClientCiphersSha1 ?? null, 64),
     tls_ext_sha1: clip(request.cf?.tlsClientExtensionsSha1 ?? null, 64),
+    // Poppy session on any request (handoff lab, Dec 2026): present, and its claimed sid
+    poppy_session: h.has('poppy-session') ? 1 : 0,
+    poppy_sid: poppySid(h.get('poppy-session')),
     // client address and its route prefix (which agent pool a request came from)
     ...ipInfo(h.get('cf-connecting-ip')),
   };
