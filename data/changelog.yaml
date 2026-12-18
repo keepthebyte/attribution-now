@@ -2,6 +2,29 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-17
+    lab: meta-ai
+    type: change
+    title: Muse's links keep the full URL; iPhone taps look typed
+    text: >
+      On muse.ai, every link in Muse's answers goes through `l.meta.ai`. A click arrives with the referrer
+      `https://l.meta.ai/` and the page URL unchanged, query string and fragment included. A preview fetcher,
+      `EctoBot/1.0 (OpenGraph Preview)`, loads most linked pages 13 to 38 seconds after the answer. In the iPhone app a
+      tap opens a browser with a plain Safari user agent and no referrer, so it looks like a typed visit, and "Open in
+      Safari" loads the page a second time.
+    source_url: null
+    verified: true
+  - date: 2026-12-17
+    lab: meta-ai
+    type: change
+    title: Muse calls a site's tools after one approval
+    text: >
+      Muse opened an MCP session with the tools our poppy.json lists as soon as it visited, without asking. Before the
+      first tool call it asked its user to share information with the site; after "Always allow this site", later
+      calls, also from the iPhone app, ran without asking. A conversation with the site's agent still asks every time.
+      The same Poppy session ID covered several chats and both devices.
+    source_url: null
+    verified: true
   - date: 2026-12-16
     lab: google-gemini
     type: change

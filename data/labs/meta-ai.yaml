@@ -16,7 +16,8 @@ assistant_note: >
   referrer `https://l.meta.ai/` and no UTM tag; in the Mac app and the iOS app (15.1.0, in-app browser) they arrive
   with neither. In the field, `l.meta.ai` visits come mostly from Windows and Mac desktops. Since November 10 we also
   see phone visits tagged `utm_source=l.metamuse.ai`, which look like taps in a newer mobile build that is still
-  rolling out.
+  rolling out. On December 17 the iOS app's in-app browser sent a plain iPhone Safari user agent and no referrer,
+  so a tap looks like a typed visit.
 # Field data, AEM Operational Telemetry, November 2026 (not shown on the page):
 # - utm_source=l.metamuse.ai: corporate.walmart.com (Android, Nov 11) and sparkdriverapp.com (iPhone, Nov 10).
 # - Referrer https://l.meta.ai/: 46 sampled entries on 37 sites, 28 Windows, 13 Mac, 1 Linux, none with the Muse UTM.
@@ -282,6 +283,64 @@ agent:
 
         This comes from CDN logs, not from our lab: we haven't yet caught the Windows face in a task we ran. We read
         the `Signature-Agent` header and did not verify the signatures.
+    - date: 2026-12-17
+      title: "Test session, December 17, 2026: how Muse handles links"
+      body: |
+        We ran 7 tasks from one account between 02:18 and 02:44 UTC on December 18 (the evening of December 17 in
+        California): 4 on muse.ai in desktop Chrome and 3 in the iPhone app. Each asked Muse to find a page on our
+        site, send our contact form, or ask our site agent for a link. Then Muse opened the page, or we tapped the
+        link in its answer.
+
+        #### 1. On muse.ai, every link goes through Meta's link shim
+
+        Links in Muse's answers point to `https://l.meta.ai/?u=<the page URL>&h=…` and open in a new tab. A click
+        arrived on our page with the referrer `https://l.meta.ai/` (origin only) and `Sec-Fetch-Site: cross-site`,
+        3 of 3 times. The page URL arrived exactly as Muse showed it, query string and fragment included, so UTM
+        parameters in a link survive the shim. Muse adds none itself.
+
+        #### 2. A preview fetch follows most answers on muse.ai
+
+        When an answer shows a link card, `EctoBot/1.0 (OpenGraph Preview)` fetched that page 13 to 38 seconds
+        later, from Amazon's network, with no referrer, in 3 of 4 desktop tasks. It runs no JavaScript, so
+        analytics tags don't see it, but server logs do. A page view seconds after a Muse answer can be this preview,
+        not a person.
+
+        #### 3. The iPhone app's links look like typed visits
+
+        A tap opened the page in the app's own browser, which sent a plain iPhone Safari user agent
+        (`… iPhone OS 18_7 … Version/27.4 Mobile/15E148 Safari/604.1`), no referrer and `Sec-Fetch-Site: none`, in
+        3 of 3 tasks. We didn't see an app token in the user agent. "Open in Safari" loaded the page a second time,
+        4 seconds later, also without a referrer, so one tap can count as two direct visits. The app made no
+        preview fetch.
+
+        #### 4. Muse's browser opens the exact link it is given
+
+        Asked to open the page a site tool had returned, Muse's browser loaded that URL unchanged 10 seconds later:
+        Chrome 158 on Linux, from Cloudflare's network, no referrer, unsigned.
+
+        #### 5. Muse uses a site's tools when asked, and asks its user first
+
+        Our poppy.json lists an MCP endpoint with a site search tool and a contact form tool.
+
+        - When Muse visited the site, it opened an MCP session and listed the tools without asking its user. It
+          called a tool only when the prompt asked for the site's own search; asked just to "find the page", it
+          browsed from what it already knew about the site.
+        - Before the first tool call it asked "Allow Byter to share information with attribution.now?" with
+          "Allow once", "Always allow this site" and "Deny". After "Always allow this site", later tool calls,
+          from new chats and from the iPhone app, ran without asking.
+        - A conversation with our site agent still asked every time ("Allow Byter to chat with attribution.now?"),
+          even after "Always allow this site".
+
+        #### 6. One Poppy session across chats and devices
+
+        The `Poppy-Session` tokens from three desktop chats and, 20 minutes later, from the iPhone app carried the
+        same session ID. After a conversation ended, Muse kept polling its events endpoint (`?wait=20`) every 1 to
+        4 minutes for more than 10 minutes.
+
+        #### Limits of this session
+
+        One account, one evening, 7 tasks. The desktop browser reached Muse through a VPN, the phone through a home
+        network. Meta can change any of this at any time.
   poppy:
     discovers:
       status: works
