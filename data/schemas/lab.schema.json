@@ -68,6 +68,19 @@
         "launched": { "type": "string", "description": "Launch date or month and the stage, e.g. \"October 21, 2026, research preview\"." },
         "summary": { "type": "string", "minLength": 1 },
         "recognize": { "type": "string", "minLength": 1, "description": "How a site can recognize a visit today." },
+        "key_findings": {
+          "type": "array",
+          "description": "Short summary of what the lab knows now, one item per topic, shown above the tables. `text` is inline Markdown. The dated field notes below are the evidence.",
+          "items": {
+            "type": "object",
+            "required": ["topic", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "topic": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "source_url": { "$ref": "#/$defs/nullableUri" },
         "signals": {
           "type": "object",

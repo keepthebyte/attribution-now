@@ -207,6 +207,11 @@ function agentSection(lab) {
     p(`${md(agent.summary)} Launched ${esc(agent.launched)}${agent.source_url ? ` (${a(agent.source_url, 'source')})` : ''}.`),
     p('It browses your site in a browser of its own, so its visits run your pages and your analytics tag like a person\'s. '
       + `See ${a(AGENT_GUIDE, 'Detect personal agent traffic')} for how to label and report them.`),
+    ...(agent.key_findings?.length ? [
+      '<h3>What we know so far</h3>',
+      `<ul>${agent.key_findings.map((f) => `<li><strong>${esc(f.topic)}:</strong> ${md(f.text)}</li>`).join('')}</ul>`,
+      p('The tables below hold each test result; the dated field notes after them are the evidence, newest first.'),
+    ] : []),
     block('status-table lab', [
       row('Signal', esc(agent.name)),
       // no <strong> in the first cell: status-table turns it into a row id
@@ -228,7 +233,9 @@ function agentSection(lab) {
         )),
       ]),
     ] : []),
-    ...(agent.field_notes || []).flatMap((n) => [`<h3>${esc(n.title)}</h3>`, marked.parse(n.body.trim())]),
+    // newest first; a stable sort keeps same-day notes in file order
+    ...[...(agent.field_notes || [])].sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0))
+      .flatMap((n) => [`<h3>${esc(n.title)}</h3>`, marked.parse(n.body.trim())]),
     '<h3>How to recognize it today</h3>',
     p(md(agent.recognize)),
   );

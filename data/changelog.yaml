@@ -5,6 +5,17 @@ entries:
   - date: 2026-12-17
     lab: meta-ai
     type: change
+    title: Muse remembers a site's tool list; its user ID lasts a month
+    text: >
+      Muse kept answering from the MCP tool list it had seen earlier and found newly added tools only when told to
+      fetch the list again. "Always allow this site" covered the new tools. The user ID in Muse's `Poppy-Session`
+      token stayed the same for our test account from November 17 to December 17, while the session ID changed, so
+      a site can recognise a returning user's agent without cookies.
+    source_url: null
+    verified: true
+  - date: 2026-12-17
+    lab: meta-ai
+    type: change
     title: Muse's links keep the full URL; iPhone taps look typed
     text: >
       On muse.ai, every link in Muse's answers goes through `l.meta.ai`. A click arrives with the referrer

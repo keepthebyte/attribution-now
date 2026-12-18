@@ -104,243 +104,185 @@ agent:
   # Re-check timing on November 18 UTC. Found file (200) fetched 04:59:08: no request at 5, 36 and 37 minutes
   # (the last from a new side chat), next request at 62.5 minutes. Missing file (404) fetched 05:39:37: no request
   # at 1, 6 and 13 minutes, next request at 21 minutes. On November 17 UTC a 404 was re-checked after 16.5 minutes.
+  key_findings:
+    - topic: Finding a site's agent
+      text: >
+        Before its browser loads a page, Muse requests `/.well-known/poppy.json` as `Muse-PersonalAgent/0.3` from
+        Cloudflare's network, and `/.well-known/oauth-protected-resource` when the file exists. It remembers the answer
+        for about an hour, or about 15 minutes when the file is missing, and ignores `Cache-Control`.
+    - topic: Its browser
+      text: >
+        Unnamed. It claims Chrome 158 on Linux with only the "Chromium" brand in `Sec-CH-UA`; on some sites it
+        claims Chrome on Windows instead, with the same TLS fingerprint.
+    - topic: Signatures
+      text: >
+        On some sites it signs every visit as `https://muse.ai` (Web Bot Auth), on others never (ours included).
+        In about a third of our tasks it browsed through home internet addresses near the user and signed nothing. No
+        signature doesn't mean it isn't Muse.
+    - topic: Links and referrers
+      text: >
+        On muse.ai a click arrives with the referrer `https://l.meta.ai/` and the URL unchanged, UTM parameters
+        included; a preview fetcher, `EctoBot/1.0`, loads most linked pages seconds after the answer. In the iPhone
+        app a tap arrives with a plain Safari user agent and no referrer, like a typed visit.
+    - topic: Site tools and conversations
+      text: >
+        It lists a site's MCP tools without asking, but calls them, or starts a Poppy conversation, mostly when its
+        user asks for that by name. The first tool call asks the user for consent, and "Always allow this site" also
+        covers tools added later; a conversation asks every time. It remembers a site's tool list, so new tools can go
+        unnoticed for a while. It doesn't read Poppy skills.
+    - topic: Sessions and returning users
+      text: >
+        Its Poppy requests carry a signed `Poppy-Session` token. The user ID in it stayed the same for our test
+        account for a month while the session ID changed, so a site can recognise a returning user's agent without
+        cookies.
+    - topic: What it says about itself
+      text: >
+        Asked how it found our site, it gave a wrong answer. Don't rely on what Muse says about its own path.
   field_notes:
     - date: 2026-11-17
-      title: "Test session, November 17, 2026"
+      title: "Test session, November 17, 2026: poppy.json, skills and conversations"
       body: |
-        We ran 12 requests through Muse on muse.ai, from one account, between 04:59 and 06:02 UTC on November 18
-        (the evening of November 17 in California). Each one asked Muse to open a page, contact the site or start a
-        Poppy conversation. We then read what reached our server. Muse's protocol client named itself
-        `Muse-PersonalAgent/0.3` throughout.
+        12 requests through Muse on muse.ai, one account, 04:59 to 06:02 UTC on November 18 (the evening of
+        November 17 in California).
 
-        #### 1. The browser is still anonymous
+        #### 1. The browser is anonymous
 
-        Muse's cloud browser sent no name, no Web Bot Auth signature, no `utm_*` parameter and no referrer in any of
-        9 logged page visits. The user agent was
+        No name, no Web Bot Auth signature, no `utm_*` parameter and no referrer in 9 page visits. The user agent was
         `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36`.
-        A site can still only infer a Muse visit: Cloudflare's network, an ARM processor that claims x86_64, a
-        software GPU, and only the "Chromium" brand in `Sec-CH-UA`.
+        Only inference points to Muse: Cloudflare's network, an ARM processor that claims x86_64, a software GPU, and
+        only the "Chromium" brand in `Sec-CH-UA`.
 
-        #### 2. Muse remembers the poppy.json answer, and a missing file for less time
+        #### 2. How long Muse remembers poppy.json
 
-        Muse does not request `/.well-known/poppy.json` on every visit. When it does, the request arrives 2 to 5
-        seconds before the browser loads the page. We tested two hosts, one that has the file and one that answers 404.
+        - **File missing (404):** no new request 1, 6 and 13 minutes after the first, a new one at 21 minutes (16.5
+          minutes on November 16). That fits a 15-minute timer.
+        - **File found (200):** no new request at 5, 36 and 37 minutes (the last from a new chat), a new one at 62.5
+          minutes. That fits a one-hour timer, kept per account rather than per chat, despite our
+          `Cache-Control: no-store`.
 
-        - **File missing (404).** First request at 05:39:37. Visits 1, 6 and 13 minutes later brought no new request.
-          The visit at 21 minutes did. On November 16 a 404 was checked again after 16.5 minutes. The memory lasts
-          between 13 and 16.5 minutes, which fits a 15-minute timer.
-        - **File found (200).** First request at 04:59:08. Visits 5, 36 and 37 minutes later brought no new request.
-          The visit at 62.5 minutes did. The memory lasts between 37 and 62.5 minutes, which fits a one-hour timer.
-        - **Across chats.** The 37-minute visit came from a new side chat. The memory belongs to the account or the
-          agent, not to one chat.
-        - **Cache headers.** We serve the file with `Cache-Control: no-store`. Muse kept its copy anyway.
-        - **A second request.** When the file exists, Muse also requests `/.well-known/oauth-protected-resource`
-          in the same second, to see whether the site offers sign-in.
+        So a poppy.json request marks a Muse visit, not an intent to buy: "open this page and tell me its title"
+        triggered it. Expect about one request per user per 15 minutes of activity on a site without the file and
+        one per hour on a site with it, so compare sites with and without the file with care. The request is
+        unsigned; the user agent is its only identification, and anyone can copy it.
 
-        #### 3. What a poppy.json request in your logs means
+        #### 3. Skills, conversations and consent
 
-        - It marks a Muse visit to your site, not an intent to buy or book. "Open this page and tell me its title"
-          was enough to trigger it.
-        - On a site without the file, expect about one request per Muse user for every 15 minutes of activity on the
-          site. A long session produces several.
-        - A site that publishes the file gets about one request per user per hour. Publishing the file lowers the
-          count for the same activity, so compare sites with and without the file with care.
-        - The request carries no signature and comes from Cloudflare's network, so the user agent string is the
-          only identification, and anyone can copy it.
+        - We published one Poppy skill at [/poppy/tasks](/poppy/tasks). Muse requested neither the tasks response nor
+          the skill, which the [specification](https://personalagentprotocol.org/docs/1.0/spec) allows.
+        - Sent to a page, Muse opened no conversation. Asked to "contact the website directly", it read our A2A agent
+          card and sent an A2A message as unsigned `curl/8.5.0`. Asked to "start a Poppy conversation", it did, and
+          all 5 requests carried a `Poppy-Session` token that verified against Muse's published keys.
+        - Before each, it asked its user: "Allow Byter to chat with attribution.now?" for the conversation, "Allow
+          Byter to share information with attribution.now?" for the A2A message.
+        - Asked how it found us, it said "attribution testing", although its user had typed the URL.
 
-        #### 4. Muse does not use a site's skills yet
+        #### Limits
 
-        In Poppy 1.0 a site can publish skills: short instructions that tell an agent how to do a task on the site.
-        They are not in poppy.json itself. The file names a tasks endpoint, the tasks response lists the skills, and
-        each skill is a `SKILL.md` file with a checksum (sections 9 and 9.4 of the
-        [specification](https://personalagentprotocol.org/docs/1.0/spec)). We published one skill at
-        [/poppy/tasks](/poppy/tasks) that tells an agent how to answer our site agent's question.
-
-        Muse read our poppy.json and requested neither the tasks response nor the skill, in a run where it only
-        opened a page and in a run where it held a conversation. Its answer did not follow the skill. The
-        specification makes skills optional for the agent, so this breaks no rule.
-
-        #### 5. Muse uses Poppy only when asked for it by name
-
-        - Sent to a page, Muse read our poppy.json and opened no conversation.
-        - Asked to "contact the website directly", it read our A2A agent card and sent an A2A message with an
-          unsigned `curl/8.5.0` request. It did not use Poppy.
-        - Asked to "start a Poppy conversation", it did. All 5 requests of that conversation carried a
-          `Poppy-Session` token that verified against the keys Muse publishes.
-
-        #### 6. Muse asks its user before it shares anything
-
-        Before the Poppy conversation Muse asked "Allow Byter to chat with attribution.now?" and listed what it
-        would say and its limits: no personal details, no sign-in, no orders. Before the A2A message it asked
-        "Allow Byter to share information with attribution.now?", with the choices "Allow once", "Always allow this
-        site" and "Deny".
-
-        #### 7. Muse still gets "how did you find us" wrong
-
-        Our site agent asks every visiting agent how it discovered the site. Muse answered that it came through
-        "attribution testing, not a link in an answer, a search result, or a URL my user gave me". Its user had
-        typed the URL into the chat. A site cannot rely on what Muse says about its own path.
-
-        #### Limits of this session
-
-        One account, one day, muse.ai on the web only, and one or two runs for most tests. The timers in section 2
-        are ranges from a handful of visits, not documented values, and Meta can change them at any time.
+        One account, one day, muse.ai only, one or two runs per test. The timers are ranges from a handful of visits.
     - date: 2026-12-12
       title: "Test session, December 12, 2026: when Muse signs"
       body: |
-        Since November, Muse's browser sometimes signs its visits with Web Bot Auth as `https://muse.ai`, but in CDN
-        logs most of its visits still arrive unsigned. We ran 30 tasks from muse.ai, from one account, between 01:48
-        and 04:50 UTC on December 13 (the evening of December 12 in California), plus one scheduled task the next
-        morning. Each task opened some of our test pages and some pages on other sites whose CDN logs we can read.
-        Our site now logs the client IP of each test page request, so we could see which network every page came from.
+        30 tasks from muse.ai, one account, 01:48 to 04:50 UTC on December 13 (the evening of December 12 in
+        California), plus one scheduled task the next morning. Each opened our test pages and pages on other sites
+        whose CDN logs we can read, and we logged the client IP of every page.
 
         #### 1. Each task takes one of two routes
 
-        - **Muse's own Cloudflare network.** Pages came from one IPv6 block, `2606:54c1:1::/48`. On sites without
-          IPv6 they came from Cloudflare IPv4 addresses (`104.29.198.0/24` in our runs). 21 of 30 tasks.
-        - **Home internet addresses.** Pages came from ordinary home broadband providers, often a different address
-          for each site in the same task. 9 of 30 tasks.
+        - **Muse's own Cloudflare network** (21 of 30 tasks): IPv6 `2606:54c1:1::/48`, or Cloudflare IPv4
+          (`104.29.198.0/24`) on sites without IPv6.
+        - **Home internet addresses** (9 of 30): ordinary broadband providers, often a different address per site.
+          They followed the user: with our VPN exit in Utah they were in Utah, with San Jose in Northern California,
+          and from London every task took Muse's own network. It looks like a proxy network that picks addresses near
+          the user.
 
-        The route held for a whole task. It didn't depend on the first site, the chat or the time: the two routes
-        alternated within minutes, in the same chat and in a new one. The share changed during the evening: 9 of
-        the first 21 tasks went through home addresses, none of the last 9.
+        The route held for a whole task and alternated within minutes, in the same chat and in new ones. None of
+        the last 9 tasks went through home addresses.
 
-        #### 2. The home addresses follow the user's location
+        #### 2. Whether Muse signs depends on the route and the site
 
-        Our tester's browser reached Muse through a VPN. With the VPN exit in Utah, the home addresses belonged to
-        seven providers in that part of Utah. With the exit moved to San Jose, they belonged to providers in Northern
-        California, and Utah was gone. With an exit in London, every task took Muse's own network. So the home
-        addresses look like a proxy network that picks addresses near the IP the user connects from. A visit on
-        this route comes from a nearby home connection, as a person's would.
+        - On its own network it signed on some sites every time and on others never; our site was never signed (0 of
+          31). It isn't the CDN: we're behind Cloudflare, and a signed site we tested is behind Akamai.
+        - Through home addresses it signed nothing, not even on the sites it always signs.
+        - CDN logs also show signed Muse visits from `87.81.224.0/19` (Fastly, AS394192). None of our tasks used
+          them, including the scheduled one, so we don't know yet what they serve.
+        - The poppy.json check always came from Cloudflare by name, also in tasks whose pages came from home
+          addresses, so on a site Muse checks it counts visits on both routes.
 
-        #### 3. Whether Muse signs depends on the route and the site
+        Unsigned visits through home addresses look like a person on Linux from a local provider.
 
-        - **On its own network**, Muse signed on some sites every time and on others never. The same sites were
-          signed in every task, and our own site was never signed (0 of 31 tasks). Sites without IPv6 that it
-          doesn't sign stayed unsigned over IPv4 too.
-        - **Through home addresses** it signed nothing, not even on the sites it signs every time on its own network.
-        - It isn't the CDN in front of the site: our site is behind Cloudflare and stays unsigned, and a signed site
-          we tested is behind Akamai.
-        - CDN logs also show signed Muse visits from IPv4 addresses in `87.81.224.0/19`, a block Fastly routes
-          (AS394192; corrected December 13, we had first listed `87.81.0.0/20`). None of our tasks used them,
-          from a US or a UK exit. A scheduled task (December 13, 06:58 PT) used Muse's IPv6 network, so a background
-          task doesn't explain them either. We don't know yet which Muse users or features they serve.
+        #### 3. Muse reads first, then opens the browser
 
-        #### 4. What this means if you count Muse visits
+        On December 7 Meta's reader `meta-webindexer/1.1` fetched three pages whose facts were only in the HTML, only
+        rendered by JavaScript, or only in a data file. Where it saw only "loading…", Muse opened its browser on its
+        own, ran the scripts and answered correctly.
 
-        - A signature proves a visit is Muse. Its absence doesn't prove a visit isn't: in our tests most Muse pages
-          were unsigned.
-        - Unsigned visits through home addresses look like a person on Linux from a local provider: Chrome on Linux,
-          only the "Chromium" brand in `Sec-CH-UA`, a typed URL with no referrer. Neither the network nor the
-          user agent tells them apart from a person.
-        - The poppy.json check didn't move with the pages. It came from Cloudflare by name
-          (`Muse-PersonalAgent/0.3`) even in tasks whose pages came from home addresses. On a site Muse checks, it
-          counts Muse visits on both routes.
+        #### Limits
 
-        #### 5. Muse reads first, then opens the browser
-
-        On December 7 we sent Muse to three pages whose facts are only in the HTML, only rendered by JavaScript, and
-        only loaded by a script from a data file. Meta's reader `meta-webindexer/1.1` fetched all three first. Where
-        it saw only "loading…", Muse opened its browser on its own and answered correctly. That browser ran the page
-        scripts and loaded the data file.
-
-        #### Limits of this session
-
-        One account, one evening and one morning, 31 tasks in all, and a tester behind a VPN. The share of tasks on each
-        route changed within the evening, so treat it as a range, not a rate. We read the `Signature-Agent` header in
-        the logs and did not verify the signatures. Meta can change any of this at any time.
+        One account, one evening and one morning, 31 tasks, a tester behind a VPN. The route shares changed within
+        the evening. We read the `Signature-Agent` header and did not verify signatures.
     - date: 2026-12-13
       title: "Field check, December 13, 2026: Muse's Windows face"
       body: |
-        Every Muse task in our lab used the same browser identity: Chrome 158 on Linux x86_64, with only the
-        "Chromium" brand in `Sec-CH-UA`. In CDN logs we can read, a minority of the visits signed as
-        `https://muse.ai` claim something else: Chrome 158 on Windows. We looked at one week of signed visits
-        (December 6 to 12) to see when Muse switches.
+        Every Muse task in our lab used Chrome 158 on Linux. In CDN logs we can read, a minority of visits signed as
+        `https://muse.ai` (December 6 to 12) claim Chrome 158 on Windows.
 
-        #### 1. It depends on the site and the route, not the time
+        - **Where:** on a limited set of sites, every day, next to the Linux face; most often from Muse's IPv6
+          network. Hour, referrer and CDN made no difference.
+        - **Most likely a disguise:** both faces used the same two JA4 TLS fingerprints, and the Windows face also
+          rewrites the client hints (`Sec-CH-UA-Platform: "Windows"`, a brand list with "Google Chrome").
+        - **For a site:** signed, it's Muse whatever it claims. Unsigned, the Windows face looks like any person on
+          Windows Chrome; only the network still points to Muse.
 
-        The Windows face appears on a limited set of sites, and on those it appears every day, alongside the Linux
-        face. It is most common on visits from Muse's own IPv6 network, less common from Cloudflare IPv4, and rare
-        from its third network. The hour, the referrer and whether the site sits behind its own CDN made no
-        difference.
-
-        #### 2. It is most likely a disguise
-
-        Both faces negotiate TLS the same way: on requests that reached the CDN directly, the Windows and Linux visits
-        used the same two JA4 fingerprints. Where every header is logged, the Windows face also changes the client
-        hints: `Sec-CH-UA-Platform: "Windows"` and a brand list that includes "Google Chrome", where the Linux face
-        sends `"Linux"` and only "Chromium". A Chromium build does not call itself Google Chrome by itself, so the user
-        agent and the client hints are rewritten together. Chrome's JA4 is the same on every operating system, so
-        this is strong evidence, not proof that no Windows machine is involved.
-
-        #### What this means for a site
-
-        A signed visit tells you it is Muse whatever operating system it claims. An unsigned visit with the Windows
-        face looks like any person on Windows Chrome: neither the user agent, the client hints nor the TLS
-        fingerprint sets it apart. Of the traits listed above, only the network still points to Muse.
-
-        #### Limits of this check
-
-        This comes from CDN logs, not from our lab: we haven't yet caught the Windows face in a task we ran. We read
-        the `Signature-Agent` header and did not verify the signatures.
+        From CDN logs, not our lab: we haven't caught the Windows face in a task we ran.
     - date: 2026-12-17
-      title: "Test session, December 17, 2026: how Muse handles links"
+      title: "Test session, December 17, 2026: links, tools and returning users"
       body: |
-        We ran 7 tasks from one account between 02:18 and 02:44 UTC on December 18 (the evening of December 17 in
-        California): 4 on muse.ai in desktop Chrome and 3 in the iPhone app. Each asked Muse to find a page on our
-        site, send our contact form, or ask our site agent for a link. Then Muse opened the page, or we tapped the
-        link in its answer.
+        11 tasks from one account, 02:18 to 03:56 UTC on December 18 (the evening of December 17 in California): 8
+        on muse.ai in desktop Chrome and 3 in the iPhone app. Each asked Muse to find a page on our site, use one of
+        our site tools, or ask our site agent for a link; then Muse opened the page or we tapped the link. We also
+        compared the `Poppy-Session` tokens Muse has sent us since November.
 
-        #### 1. On muse.ai, every link goes through Meta's link shim
+        #### 1. Links on muse.ai go through Meta's link shim
 
-        Links in Muse's answers point to `https://l.meta.ai/?u=<the page URL>&h=…` and open in a new tab. A click
-        arrived on our page with the referrer `https://l.meta.ai/` (origin only) and `Sec-Fetch-Site: cross-site`,
-        3 of 3 times. The page URL arrived exactly as Muse showed it, query string and fragment included, so UTM
-        parameters in a link survive the shim. Muse adds none itself.
+        Links point to `https://l.meta.ai/?u=<page URL>&h=…`. A click arrived with the referrer `https://l.meta.ai/`
+        and `Sec-Fetch-Site: cross-site` (3 of 3), and the URL exactly as shown, query string and fragment included,
+        so UTM parameters survive. Muse adds none itself. When an answer shows a link card, `EctoBot/1.0 (OpenGraph
+        Preview)` fetched the page 13 to 38 seconds later from Amazon's network (3 of 4 tasks); it runs no
+        JavaScript, so only server logs see it.
 
-        #### 2. A preview fetch follows most answers on muse.ai
+        #### 2. iPhone app taps look like typed visits
 
-        When an answer shows a link card, `EctoBot/1.0 (OpenGraph Preview)` fetched that page 13 to 38 seconds
-        later, from Amazon's network, with no referrer, in 3 of 4 desktop tasks. It runs no JavaScript, so
-        analytics tags don't see it, but server logs do. A page view seconds after a Muse answer can be this preview,
-        not a person.
+        A tap opened the app's own browser with a plain iPhone Safari user agent
+        (`… iPhone OS 18_7 … Version/27.4 Mobile/15E148 Safari/604.1`), no referrer and `Sec-Fetch-Site: none` (3 of
+        3), and no app token. "Open in Safari" loaded the page again 4 seconds later, so one tap can count as two
+        direct visits. No preview fetch.
 
-        #### 3. The iPhone app's links look like typed visits
+        #### 3. Site tools: when Muse uses them, and consent
 
-        A tap opened the page in the app's own browser, which sent a plain iPhone Safari user agent
-        (`… iPhone OS 18_7 … Version/27.4 Mobile/15E148 Safari/604.1`), no referrer and `Sec-Fetch-Site: none`, in
-        3 of 3 tasks. We didn't see an app token in the user agent. "Open in Safari" loaded the page a second time,
-        4 seconds later, also without a referrer, so one tap can count as two direct visits. The app made no
-        preview fetch.
+        Our poppy.json lists an MCP endpoint with site tools.
 
-        #### 4. Muse's browser opens the exact link it is given
+        - Muse opened an MCP session and listed the tools on its visit, without asking its user. It called a tool
+          only when the prompt asked for the site's own tool; asked just to "find the page", it browsed from memory.
+          Its browser then opened the exact URL the tool returned (Chrome 158 on Linux, Cloudflare, unsigned).
+        - The first tool call asked "Allow Byter to share information with attribution.now?" ("Allow once", "Always
+          allow this site", "Deny"). After "Always allow this site", later calls ran without asking, from new chats
+          and the iPhone app, including tools we added later. A conversation with our site agent asked every time.
+        - **It remembers a site's tool list.** After we added tools, Muse first said our site didn't offer them; it
+          found them only when told to fetch the list again, then called one without listing first.
 
-        Asked to open the page a site tool had returned, Muse's browser loaded that URL unchanged 10 seconds later:
-        Chrome 158 on Linux, from Cloudflare's network, no referrer, unsigned.
+        #### 4. One user ID for a month
 
-        #### 5. Muse uses a site's tools when asked, and asks its user first
+        Each `Poppy-Session` token names the user (`sub`) and the session (`sid`). The user ID was the same on
+        November 17, November 18 and December 17, across chats, the iPhone app and sessions; the session ID was
+        shared within the evening but changed between days. A site can recognise a returning user's agent without
+        cookies or a sign-in, as the Poppy spec intends: the ID is pseudonymous and different for each site. We
+        store it only as a hash. After a conversation ended, Muse kept polling its events endpoint (`?wait=20`)
+        every 1 to 4 minutes for more than 10 minutes.
 
-        Our poppy.json lists an MCP endpoint with a site search tool and a contact form tool.
+        #### Limits
 
-        - When Muse visited the site, it opened an MCP session and listed the tools without asking its user. It
-          called a tool only when the prompt asked for the site's own search; asked just to "find the page", it
-          browsed from what it already knew about the site.
-        - Before the first tool call it asked "Allow Byter to share information with attribution.now?" with
-          "Allow once", "Always allow this site" and "Deny". After "Always allow this site", later tool calls,
-          from new chats and from the iPhone app, ran without asking.
-        - A conversation with our site agent still asked every time ("Allow Byter to chat with attribution.now?"),
-          even after "Always allow this site".
-
-        #### 6. One Poppy session across chats and devices
-
-        The `Poppy-Session` tokens from three desktop chats and, 20 minutes later, from the iPhone app carried the
-        same session ID. After a conversation ended, Muse kept polling its events endpoint (`?wait=20`) every 1 to
-        4 minutes for more than 10 minutes.
-
-        #### Limits of this session
-
-        One account, one evening, 7 tasks. The desktop browser reached Muse through a VPN, the phone through a home
-        network. Meta can change any of this at any time.
+        One account, one evening, 11 tasks; the desktop reached Muse through a VPN, the phone through a home
+        network.
   poppy:
     discovers:
       status: works
