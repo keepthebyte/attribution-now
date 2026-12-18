@@ -341,6 +341,36 @@ agent:
 
         One account, one evening, 7 tasks. The desktop browser reached Muse through a VPN, the phone through a home
         network. Meta can change any of this at any time.
+    - date: 2026-12-17
+      title: "Test session, December 17, 2026 (later): new tools and returning users"
+      body: |
+        An hour after the link tests, we added more tools to our MCP server and ran 4 more tasks on muse.ai, between
+        03:51 and 03:56 UTC on December 18. We also compared the `Poppy-Session` tokens Muse has sent us since
+        November.
+
+        #### 1. Muse remembers a site's tool list
+
+        Asked to use one of the new tools, Muse first answered that our site didn't offer it: it went by the tool
+        list it had seen earlier and didn't fetch the list again. Only when the prompt told it to fetch the list
+        fresh did it find the new tool. It then opened an MCP session and called the tool straight away, without
+        listing the tools first. A site that adds tools should expect agents to miss them for a while.
+
+        #### 2. "Always allow this site" also covers new tools
+
+        The new tools ran without a consent prompt, in new chats. The "Always allow this site" we had chosen for the
+        earlier tools applied to them too.
+
+        #### 3. The same user ID for a month, a new session ID each time
+
+        Each `Poppy-Session` token names the user (`sub`) and the session (`sid`). For our test account the user ID
+        was the same on November 17, November 18 and December 17, across chats, the iPhone app and sessions; the
+        session ID changed from one day to the next. A site can recognise a returning user's agent without cookies
+        or a sign-in, as the Poppy spec intends: the user ID is pseudonymous and different for each site. We store it
+        only as a hash.
+
+        #### Limits of this session
+
+        One account and 4 tasks for the tools; the user ID comparison covers one account over a month.
   poppy:
     discovers:
       status: works
