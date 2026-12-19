@@ -10,7 +10,7 @@ what_works: >
   site's agent, it signs every request so the site can verify it comes from Muse. It also reads an A2A agent card
   when it finds one.
 what_works_date: 2026-11-17
-seo_summary: "Muse checks sites for poppy.json by name; its browser is unnamed and signs only on some sites, never via home IPs."
+seo_summary: "Muse checks sites for poppy.json by name; its browser is unnamed, rarely signs, and can run on the user's iPhone."
 assistant_note: >
   Muse sends traffic two ways. On muse.ai, links in Muse's answers pass through Meta's link shim and arrive with the
   referrer `https://l.meta.ai/` and no UTM tag; in the Mac app and the iOS app (15.1.0, in-app browser) they arrive
@@ -48,15 +48,15 @@ surfaces:
     platform: native
     link_locations: [bare-url, pasted-link]
 work_items: []
-# Personal agent: browses for one person in its own cloud browser (see /detect-personal-agent-traffic).
+# Personal agent: browses for one person in its own cloud browser or, in the iPhone app, on the phone (see /detect-personal-agent-traffic).
 agent:
   id: meta-muse
   name: Meta Muse
   launched: September 8, 2026
   source_url: https://axios.com/2026/09/08/meta-debuts-muse-personal-ai-agent
   summary: >
-    Muse runs errands for one person: it books travel, fills forms and checks out, in a dedicated cloud machine
-    with its own browser.
+    Muse runs errands for one person: it books travel, fills forms and checks out. It browses in a dedicated cloud
+    machine or, from the iPhone app, in a browser on the person's own phone.
   recognize: >
     By its protocol requests: `Muse-PersonalAgent/0.3` fetches `/.well-known/poppy.json` a few seconds before the
     browser loads its first page, always from Cloudflare's network. It skips the request when it checked the site
@@ -70,12 +70,14 @@ agent:
     On some sites it wears a second face: Chrome on Windows with a "Google Chrome" brand list and the platform hint
     "Windows", from the same networks and with the same TLS fingerprint. Signed visits show both faces; unsigned,
     the Windows face can't be told apart from a person.
+    With the iPhone app open, Muse can also browse on the phone itself (December 19). Those visits carry a plain
+    iPhone Safari user agent, the person's own connection and no signature, so server logs show a person on an iPhone.
   signals:
     names:
       status: missing
       date: 2026-12-12
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36`, no name, in 31 tasks from muse.ai on December 12 and 13, on both of its routes. Chrome 157 from October 29 to November 17 (13 runs from October 29 to 30, 3 on November 8 from muse.ai, the iOS app and the Mac app, 1 on November 11 from the iOS app, 11 on November 16 and 17). Its Poppy requests do carry a name, see below."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36`, no name, in 31 tasks from muse.ai on December 12 and 13, on both of its routes. Chrome 157 from October 29 to November 17 (13 runs from October 29 to 30, 3 on November 8 from muse.ai, the iOS app and the Mac app, 1 on November 11 from the iOS app, 11 on November 16 and 17). On December 19, in 7 tasks from the iPhone app, it browsed on the phone with a plain iPhone Safari user agent, also without a name. Its Poppy requests do carry a name, see below."
     signs:
       status: partial
       date: 2026-12-12
@@ -89,6 +91,7 @@ agent:
         the logs and did not verify the signatures. Until November 17 it signed nothing: no `Signature-Agent`,
         `Signature-Input` or `Signature` header in 13 runs from October 29 to 30, 3 runs on November 8 (muse.ai, the
         iOS app and the Mac app), 1 run on November 11 (iOS app 15.1.0) and 9 runs from muse.ai on November 17.
+        On December 19 none of 9 tasks from the iPhone app was signed: 7 browsed on the phone, 2 in the cloud.
         Meta's page reader `meta-webindexer/1.1` signs with `Signature-Agent: "https://www.meta.com"`.
     tags:
       status: missing
@@ -114,6 +117,15 @@ agent:
       text: >
         Unnamed. It claims Chrome 158 on Linux with only the "Chromium" brand in `Sec-CH-UA`; on some sites it
         claims Chrome on Windows instead, with the same TLS fingerprint.
+    - topic: Browsing on the phone
+      text: >
+        With the iPhone app open, it browsed on the phone in 7 of 7 tasks: iPhone Safari user agent, the person's own
+        connection, unsigned. When the person left the app before browsing started, it used its cloud browser (2 of 2).
+        On the phone it shares cookies with the links the person taps in the app, so a site sees one visitor.
+    - topic: What it reads on a page
+      text: >
+        Asked to list every code word on a test page, it found 16 of 18 in both browsers, including text inside
+        images and in closed sections. It missed fully hidden text and structured data (JSON-LD).
     - topic: Signatures
       text: >
         On some sites it signs every visit as `https://muse.ai` (Web Bot Auth), on others never (ours included).
@@ -283,6 +295,49 @@ agent:
 
         One account, one evening, 11 tasks; the desktop reached Muse through a VPN, the phone through a home
         network.
+    - date: 2026-12-19
+      title: "Test session, December 19, 2026: browsing on the iPhone"
+      body: |
+        9 tasks from the iPhone app, one account, 13:52 to 15:18 UTC. Each asked Muse to open a practice page on our
+        site: to read it, fill in a form, or list the code words on it. We also tapped two links in the app ourselves.
+
+        #### 1. Phone or cloud
+
+        - **App open when browsing started (7 tasks):** on the phone, labelled "In-app browser". Our server saw iPhone
+          Safari on the phone's own connection, unsigned.
+        - **App left for the Home Screen first (2 tasks):** Muse's cloud browser. Our server saw Chrome 158 on Linux from
+          Cloudflare, unsigned.
+        - The app only has to be open: in one task the person was in another part of the app and saw no browser
+          window, and the form was still sent from the phone.
+        - In one task the person left the app after browsing had started. Muse finished all four forms on the phone,
+          with a "Browsing" display in the Dynamic Island.
+
+        **For a site:** a visit on the phone can't be told apart from a person in server logs. The user agent is the
+        one we get when a person taps a link in the app. The one hint: when Muse checks `/.well-known/poppy.json`, it
+        still does so by name from Cloudflare's network, here 3 to 20 seconds before the phone loaded the page.
+
+        #### 2. Two sets of cookies
+
+        - **On the phone,** Muse sent the same test cookie we had set when the person tapped a link in the app, also in
+          new chats. Analytics counts both as one visitor.
+        - **In the cloud,** it had a different cookie, and sent it again 54 minutes later from another chat.
+
+        #### 3. What it reads
+
+        We hid 18 code words in different parts of a page and asked for all of them, once per browser, with a new set
+        each time. Muse found 16 in both.
+
+        - **Found:** text inside an image and a drawing, button labels, image descriptions, tooltips, text for screen
+          readers, list options, a closed section, an embedded frame, web components, and text far down the page.
+        - **Missed:** fully hidden text, and structured data (JSON-LD).
+
+        The prompt asked for every word, so an everyday task may read less. Don't put a price or opening hours in
+        structured data only.
+
+        #### Limits
+
+        One account, one iPhone, one morning. We didn't test a locked phone, the Android app or the Mac app. Meta
+        doesn't document when Muse picks the phone, so the rule above is what we saw, not a published one.
   poppy:
     discovers:
       status: works
