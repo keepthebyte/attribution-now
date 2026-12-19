@@ -95,16 +95,18 @@ agent:
     Claude; from anywhere else, treat it as copied. Sites behind their own CDN need the original client address
     (`X-Forwarded-For`) for this check. In a field check on December 11, nearly all direct `Claude-Agent` visits came
     from the listed addresses. It doesn't sign its requests.
+    A task from the iPhone app on December 19 looked the same: Claude used its cloud browser, not the phone, with its
+    name and from a listed address.
   signals:
     names:
       status: works
-      date: 2026-10-30
+      date: 2026-12-19
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/156.0.0.0 …`, from Google Cloud's network. One run."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/156.0.0.0 …`, from Google Cloud's network, in one run on October 30. On December 19 the same from the iPhone app, now with Chrome 158, in one task."
     signs:
       status: missing
-      date: 2026-10-30
+      date: 2026-12-19
       method: manual
-      notes: No `Signature-Agent` or `Signature` header.
+      notes: No `Signature-Agent` or `Signature` header, on October 30 and December 19.
     tags:
       status: untested

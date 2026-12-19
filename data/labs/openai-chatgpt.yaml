@@ -114,17 +114,21 @@ agent:
     the person. At the start of each task its browser reopened the Dot's old tabs: five to seven earlier pages
     loaded within a few dozen milliseconds, hidden and with no interaction. And before the browser opened a link,
     ChatGPT fetched it 20 to 50 seconds earlier as `ChatGPT-User` for the link preview, also unsigned.
+    From the iPhone app on December 19 the Dot still used its cloud browser, not the phone: same user agent, same home
+    network, unsigned. It first reopened eight old tabs within about 40 milliseconds, some from tasks 13 days earlier.
+    This time the phone fetched the link preview itself, with Apple's standard preview user agent (it ends in
+    `facebookexternalhit/1.1 Facebot Twitterbot/1.0`), and we saw no `ChatGPT-User` fetch.
   signals:
     names:
       status: missing
       date: 2026-11-04
       method: manual
-      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … Chrome/156.0.0.0 Safari/537.36`, with only the `Chromium` brand in `Sec-CH-UA`. `navigator.webdriver` was false. Cloudflare reports the network as OpenAI. One run. On December 6 a Dot sent the same user agent with the `Google Chrome` brand added to `Sec-CH-UA`, from a US home internet provider (Charter), in 8 page loads over 3 runs."
+      notes: "User agent: `Mozilla/5.0 (X11; Linux x86_64) … Chrome/156.0.0.0 Safari/537.36`, with only the `Chromium` brand in `Sec-CH-UA`. `navigator.webdriver` was false. Cloudflare reports the network as OpenAI. One run. On December 6 a Dot sent the same user agent with the `Google Chrome` brand added to `Sec-CH-UA`, from a US home internet provider (Charter), in 8 page loads over 3 runs. December 19, from the iPhone app: the same user agent, in 1 task."
     signs:
       status: missing
       date: 2026-12-06
       method: manual
-      notes: "December 6, a Dot on ChatGPT Plus (web): none of 8 page loads in 3 runs carried `Signature-Agent` or `Signature`, and they came from a US home internet provider instead of OpenAI's network. December 13: still unsigned in 5 more tasks, including on two sites where other agents sign. On November 4, ChatGPT's cloud browser signed: the page load and all 11 analytics beacons carried `Signature-Agent: \"https://chatgpt.com\"` with an Ed25519 signature over `@authority`, `@method` and `signature-agent`, valid for one hour, with a new nonce on each request. Its key id matches the one key in the published directory. We didn't verify the signature itself. One run. OpenAI's allowlisting guide documents the same headers for its cloud browser."
+      notes: "December 6, a Dot on ChatGPT Plus (web): none of 8 page loads in 3 runs carried `Signature-Agent` or `Signature`, and they came from a US home internet provider instead of OpenAI's network. December 13: still unsigned in 5 more tasks, including on two sites where other agents sign. December 19: unsigned in 1 task from the iPhone app. On November 4, ChatGPT's cloud browser signed: the page load and all 11 analytics beacons carried `Signature-Agent: \"https://chatgpt.com\"` with an Ed25519 signature over `@authority`, `@method` and `signature-agent`, valid for one hour, with a new nonce on each request. Its key id matches the one key in the published directory. We didn't verify the signature itself. One run. OpenAI's allowlisting guide documents the same headers for its cloud browser."
       source_url: https://help.openai.com/en/articles/11845367-chatgpt-works-cloud-browser-allowlisting
     tags:
       status: untested
