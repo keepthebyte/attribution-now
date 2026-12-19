@@ -303,11 +303,10 @@ agent:
 
         #### 1. Phone or cloud
 
-        | The app when browsing started | Tasks | Browser | What our server saw |
-        |---|---|---|---|
-        | Open | 7 | On the phone ("In-app browser") | iPhone Safari, the phone's own connection, unsigned |
-        | Left for the Home Screen | 2 | Muse's cloud | Chrome 158 on Linux, Cloudflare, unsigned |
-
+        - **App open when browsing started (7 tasks):** on the phone, labelled "In-app browser". Our server saw iPhone
+          Safari on the phone's own connection, unsigned.
+        - **App left for the Home Screen first (2 tasks):** Muse's cloud browser. Our server saw Chrome 158 on Linux from
+          Cloudflare, unsigned.
         - The app only has to be open: in one task the person was in another part of the app and saw no browser
           window, and the form was still sent from the phone.
         - In one task the person left the app after browsing had started. Muse finished all four forms on the phone,
