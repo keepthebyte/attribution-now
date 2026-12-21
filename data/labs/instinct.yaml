@@ -25,7 +25,8 @@ agent:
   recognize: >
     Not reliably. In our December 9 tests Instinct read pages three ways: a plain fetch with a Mac Chrome user agent
     through a proxy network, Exa's signed `ExaUser/1.0` reader, and a cloud browser that claims Chrome 156 on Linux
-    from a US data center (Ace Data Centers II, AS11404). The browser ran JavaScript on a software GPU and sent
+    from a US data center (Ace Data Centers II, AS11404). Sunbeam saw its browser from a home internet address in
+    October (https://www.sunbeam.ai/thoughts/instinct-is-using-exa-for-web-search), so its network varies. The browser ran JavaScript on a software GPU and sent
     `Referer: https://www.bing.com/` with `Sec-Fetch-Site: none` on the first page of each session. A real click
     from Bing arrives as `cross-site`, so that pair marks a faked referrer, but other tools fake it too. Nothing
     names Instinct, and nothing is signed except the Exa read, which Exa signs for all its clients.
