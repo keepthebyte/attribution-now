@@ -20,7 +20,7 @@ work_items: []
 agent:
   id: grok-bot
   name: Grok Bot
-  launched: August 2026, beta
+  launched: August 2026 as a beta; version 1.0 in November 2026
   source_url: https://docs.x.ai/grok-bot/overview
   summary: >
     Each Bot works on a persistent cloud computer with a browser, a filesystem and a terminal.
