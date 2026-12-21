@@ -4,7 +4,7 @@ import { loadFragment } from '../fragment/fragment.js';
 
 // seven items (labs in a drop-down), the mark and "fix" need about 1080px;
 // below that the nav sits behind a menu button
-const isDesktop = window.matchMedia('(min-width: 1100px)');
+const isDesktop = window.matchMedia('(min-width: 1200px)');
 
 /**
  * Opens or closes the mobile menu

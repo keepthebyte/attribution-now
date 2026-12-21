@@ -507,7 +507,7 @@ function checkPage() {
   }, [section(
     '<h1>Check what a link sent</h1>',
     p('Open this page from a link in an AI assistant. It shows what arrived with the visit: the <code>Referer</code> header the server received, <code>document.referrer</code>, the query string and the fragment.'),
-    p('Visits are logged for research without IP addresses. See '
+    p('Visits are logged for research, with the IP address, which tells an agent\'s network routes apart. See '
       + `${a('/contribute', 'how to contribute')} a result.`),
     echoBlock(),
   )]);
@@ -520,7 +520,15 @@ function nav() {
   return `<!DOCTYPE html><html><head><title>Navigation</title>${PARTIAL_ROBOTS}</head><body><main>
 ${section(p(a('/', 'attribution.now')))}
 ${section(`<ul>${[
-    ['/why', 'Why'], ['/best-practices', 'Best practices'],
+    ['/why', 'Why'],
+    ['Guides', [
+      ['/reclaim-direct-traffic', 'Estimate hidden AI traffic'],
+      ['/detect-personal-agent-traffic', 'Detect personal agents'],
+      ['/google-analytics-ai-traffic', 'Google Analytics'],
+      ['/adobe-analytics-ai-traffic', 'Adobe Analytics'],
+      ['/customer-journey-analytics-ai-traffic', 'Customer Journey Analytics'],
+    ]],
+    ['/best-practices', 'Best practices'],
     // a nested list becomes a drop-down in the header block
     ['Results by lab', [...data.labs].sort((x, y) => x.name.localeCompare(y.name)).map((l) => [`/labs/${l.id}`, esc(l.name)])],
     ['/tests', 'Tests'], ['/changelog', 'Changelog'],
