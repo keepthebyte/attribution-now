@@ -43,6 +43,13 @@
 
 .work-item-prompt .button {
   margin: 0;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.work-item-prompt .button:hover {
+  background: var(--violet-deep);
+  color: var(--on-fill);
 }
 
 .work-item-copied {

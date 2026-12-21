@@ -29,7 +29,7 @@
 
 .precedence li.is-current {
   background: var(--violet);
-  color: var(--page);
+  color: var(--on-fill);
 }
 
 .precedence li.precedence-sep {
