@@ -1,0 +1,170 @@
+/* who is driving the browser: the two questions, then visitor kinds side by side */
+.actors {
+  margin: 24px 0 8px;
+}
+
+/* source and actor: the brand's two dots, violet for the source, pink for the actor */
+.actors .actors-strip {
+  display: grid;
+  gap: 12px 32px;
+  margin: 0 0 24px;
+}
+
+.actors .actors-question {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: baseline;
+  max-width: 65ch;
+}
+
+.actors .actors-question dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+}
+
+.actors .actors-question dt::before {
+  content: '';
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: var(--violet);
+}
+
+.actors .actors-actor dt::before {
+  background: var(--mark-pink);
+}
+
+.actors .actors-question dd {
+  margin: 0;
+}
+
+@media (width >= 900px) {
+  .actors .actors-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* wide: a table on a page-coloured card, the personal agent column tinted */
+.actors .actors-wide {
+  display: none;
+}
+
+.actors table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--body-font-size-s);
+  line-height: 1.45;
+}
+
+.actors th,
+.actors td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.actors thead th {
+  border-top: 0;
+  padding-top: 18px;
+  font-family: var(--heading-font-family);
+  font-size: var(--heading-font-size-xs);
+  font-weight: 700;
+}
+
+.actors tbody th {
+  width: 22%;
+  color: var(--ink-soft);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+.actors .is-current {
+  background: var(--haze);
+}
+
+.actors thead .is-current {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.actors tbody tr:last-child .is-current {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.actors td p,
+.actors dd p,
+.actors .actors-question dd p {
+  margin: 0;
+}
+
+.actors :not(pre) > code {
+  background: var(--haze);
+}
+
+.actors .is-current :not(pre) > code {
+  background: var(--page);
+}
+
+/* narrow: one card per kind of visitor */
+.actors .actors-cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actors .actors-card {
+  padding: 16px 20px;
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.actors .actors-card.is-current {
+  border-color: var(--mark-pink);
+  border-width: 2px;
+}
+
+.actors .actors-card-name {
+  margin: 0 0 8px;
+  font-family: var(--heading-font-family);
+  font-size: var(--heading-font-size-xs);
+  font-weight: 700;
+}
+
+.actors .actors-card dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--body-font-size-s);
+  line-height: 1.45;
+}
+
+.actors .actors-card dt {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+.actors .actors-card dd {
+  margin: 0;
+}
+
+@media (width >= 900px) {
+  .actors .actors-wide {
+    display: block;
+    padding: 4px 8px 8px;
+    border-radius: var(--radius);
+    background: var(--page);
+  }
+
+  .actors .actors-cards {
+    display: none;
+  }
+}
