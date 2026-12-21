@@ -74,7 +74,7 @@ export default async function decorate(block) {
   const note = document.createElement('p');
   note.className = 'test-echo-note';
   note.textContent = server
-    ? `Logged as hit ${server.hit}. No IP address is stored.`
+    ? `Logged as hit ${server.hit}, with the IP address, for research.`
     : 'The server-side referrer is only shown on attribution.now.';
   block.replaceChildren(h, dl, note);
 

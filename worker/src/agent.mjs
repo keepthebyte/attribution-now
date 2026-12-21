@@ -6,7 +6,7 @@ const MAX_TEXT = 8192;
 const clip = (v, max = MAX_TEXT) => (typeof v === 'string' ? v.slice(0, max) : null);
 
 export const REPLY = 'Thanks, your message reached attribution.now. This endpoint is a research '
-  + 'experiment: messages are logged (no IP addresses) to study how AI agents contact websites. '
+  + 'experiment: messages are logged, with the sender IP address, to study how AI agents contact websites. '
   + 'No one will follow up.';
 
 /** Public A2A agent card. */
