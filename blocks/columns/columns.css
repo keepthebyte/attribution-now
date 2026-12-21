@@ -106,12 +106,12 @@ main > .section:has(> .columns-audiences-wrapper):has(+ .section:is(.analysts, .
 
 /* on violet the primary is a page pill */
 .columns.audiences .field-analysts a.button.primary {
-  background: var(--page);
+  background: var(--on-fill);
   color: var(--violet-deep);
 }
 
 .columns.audiences .field-analysts a.button.primary:hover {
-  background: var(--haze);
+  background: var(--on-fill-hover);
 }
 
 .columns.audiences .field-labs a.button.primary:any-link {

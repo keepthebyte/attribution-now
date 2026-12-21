@@ -29,6 +29,14 @@
   --partial: oklch(52% 0.11 70deg);
   --missing: oklch(53% 0.19 27deg);
 
+  /* text on the strong fills (violet, pink-deep, violet-deep): light in both themes */
+  --on-fill: var(--page);
+  --on-fill-hover: var(--haze);
+
+  /* violet used as text, not as a field */
+  --violet-ink: var(--violet);
+  --violet-deep-ink: var(--violet-deep);
+
   /* roles (names kept from the boilerplate so every block resolves) */
   --background-color: var(--haze);
   --light-color: var(--page);
@@ -49,6 +57,8 @@
   --body-font-family: 'Hanken Grotesk', hanken-fallback, system-ui, sans-serif;
   --heading-font-family: 'Bricolage Grotesque', bricolage-fallback, 'Hanken Grotesk', system-ui, sans-serif;
   --mono-font-family: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+
+  color-scheme: light dark;
 
   /* body sizes */
   --body-font-size-m: 1.125rem;
@@ -95,6 +105,41 @@
   :root { --section-padding: 64px; }
 }
 
+/* dark theme: follows the system setting. Same hues, surfaces and ink swap places;
+   the violet and pink-deep fills keep their light text through --on-fill */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: oklch(25% 0.04 290deg);
+    --haze: oklch(18.5% 0.03 290deg);
+    --violet: oklch(48% 0.2 290deg);
+    --violet-deep: oklch(38% 0.17 290deg);
+    --violet-soft: oklch(84% 0.09 290deg);
+    --pink: oklch(42% 0.14 355deg);
+    --pink-deep: oklch(55% 0.19 355deg);
+    --pink-ink: oklch(86% 0.08 355deg);
+    --mark-pink: oklch(68% 0.2 358deg);
+    --ink: oklch(94% 0.012 290deg);
+    --ink-soft: oklch(78% 0.025 290deg);
+    --haze-ink: oklch(82% 0.11 292deg);
+    --works: oklch(66% 0.14 150deg);
+    --partial: oklch(70% 0.12 70deg);
+    --missing: oklch(66% 0.17 27deg);
+    --on-fill: oklch(98.5% 0.006 290deg);
+    --on-fill-hover: oklch(94.5% 0.035 295deg);
+    --violet-ink: oklch(78% 0.13 290deg);
+    --violet-deep-ink: oklch(82% 0.11 290deg);
+    --link-hover-color: var(--violet-ink);
+    --line-color: oklch(32% 0.045 293deg);
+  }
+
+  /* the footer stays a dark ink field with light text */
+  footer {
+    --ink: oklch(13% 0.025 290deg);
+    --page: oklch(98.5% 0.006 290deg);
+    --haze: oklch(88% 0.03 295deg);
+  }
+}
+
 html {
   scrollbar-color: var(--violet) var(--haze);
 }
@@ -104,7 +149,7 @@ body {
   margin: 0;
   background-color: var(--background-color);
   color: var(--text-color);
-  caret-color: var(--violet);
+  caret-color: var(--violet-ink);
   font-family: var(--body-font-family);
   font-size: var(--body-font-size-m);
   line-height: 1.6;
@@ -312,7 +357,7 @@ h1 sup {
   padding: 0.2em 0.45em;
   border-radius: 1em;
   background: var(--pink-deep);
-  color: var(--page);
+  color: var(--on-fill);
   font-family: var(--body-font-family);
   font-size: 0.3em;
   font-weight: 700;
@@ -371,19 +416,19 @@ button.button.primary {
 a.button.primary:hover,
 button.button.primary:hover {
   background-color: var(--violet-deep);
-  color: var(--page);
+  color: var(--on-fill);
 }
 
 a.button.accent,
 button.button.accent {
   background-color: var(--violet);
-  color: var(--page);
+  color: var(--on-fill);
 }
 
 a.button.accent:hover,
 button.button.accent:hover {
   background-color: var(--violet-deep);
-  color: var(--page);
+  color: var(--on-fill);
 }
 
 /* the secondary action is an arrow link, never an outlined button */
@@ -492,12 +537,12 @@ main .section.highlight {
 /* audience fields: violet for analysts, pink for AI labs (section style or block field) */
 main .section.analysts,
 .field-analysts {
-  --link-color: var(--page);
-  --link-hover-color: var(--page);
+  --link-color: var(--on-fill);
+  --link-hover-color: var(--on-fill);
   --code-color: var(--ink);
 
   background-color: var(--violet);
-  color: var(--page);
+  color: var(--on-fill);
 }
 
 main .section.labs,
@@ -524,7 +569,7 @@ main .section.analysts .audience-line {
 
 main .section.analysts :focus-visible,
 .field-analysts :focus-visible {
-  outline-color: var(--page);
+  outline-color: var(--on-fill);
 }
 
 /* a quieter aside: the section's text sits on one page-coloured card */

@@ -272,6 +272,7 @@ header .nav-links .nav-tool:any-link {
 
 header .nav-links .nav-tool:hover {
   background: var(--violet-deep);
+  color: var(--on-fill);
   text-decoration: none;
 }
 
