@@ -1,0 +1,141 @@
+/* labelling ladder: rungs top to bottom, first match wins; the floor is dashed (what we can't see) */
+.ladder {
+  max-width: 60rem;
+  margin: 24px 0 32px;
+}
+
+.ladder .ladder-label {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+.ladder .ladder-rungs {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.ladder .ladder-rung {
+  position: relative;
+  padding: 18px 20px 18px 60px;
+  border: 1px solid var(--line-color);
+  background: var(--page);
+}
+
+.ladder .ladder-rung + .ladder-rung {
+  border-top: 0;
+}
+
+.ladder .ladder-rung:first-child {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.ladder .ladder-rung.is-floor {
+  margin-top: 12px;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.ladder .ladder-rung:nth-last-child(2) {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.ladder .ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.ladder .ladder-step {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--on-fill);
+  font-family: var(--heading-font-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder .is-floor .ladder-step {
+  border: 1.5px dashed var(--ink-soft);
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.ladder .ladder-check {
+  font-family: var(--heading-font-family);
+  font-size: var(--heading-font-size-xs);
+}
+
+.ladder .ladder-tag {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--haze);
+  color: var(--violet-deep-ink);
+  font-size: var(--body-font-size-xs);
+  font-weight: 700;
+}
+
+.ladder .is-floor .ladder-tag {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.ladder .ladder-how {
+  max-width: 65ch;
+  margin-top: 6px;
+  font-size: var(--body-font-size-s);
+}
+
+.ladder .ladder-how p {
+  margin: 0;
+}
+
+.ladder .ladder-caught {
+  margin: 10px 0 0;
+  font-size: var(--body-font-size-s);
+}
+
+.ladder .ladder-caught-label {
+  color: var(--ink-soft);
+  font-size: var(--body-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ladder .is-floor .ladder-caught {
+  font-weight: 600;
+}
+
+.ladder .is-floor .ladder-caught-label {
+  font-weight: 700;
+}
+
+.ladder :not(pre) > code {
+  background: var(--haze);
+  font-size: 0.88em;
+}
+
+@media (width < 600px) {
+  .ladder .ladder-rung {
+    padding: 16px 16px 16px 52px;
+  }
+
+  .ladder .ladder-step {
+    left: 14px;
+  }
+}
