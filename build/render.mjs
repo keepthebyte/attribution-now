@@ -532,8 +532,6 @@ ${section(`<ul>${[
     // a nested list becomes a drop-down in the header block
     ['Results by lab', [...data.labs].sort((x, y) => x.name.localeCompare(y.name)).map((l) => [`/labs/${l.id}`, esc(l.name)])],
     ['/tests', 'Tests'], ['/changelog', 'Changelog'],
-    // visible hint for browsing agents (Muse, Grok Bot); the card is served by the worker
-    ['/.well-known/agent-card.json', 'Agent (Agent Card)'],
   ].map(([href, text]) => (Array.isArray(text)
     ? `<li>${esc(href)}<ul>${text.map(([h, t]) => `<li>${a(h, t)}</li>`).join('')}</ul></li>`
     : `<li>${a(href, text)}</li>`)).join('')}</ul>`)}
