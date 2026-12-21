@@ -15,6 +15,8 @@
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
 //  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
+//  - indexing hints (indexing.mjs): Markdown copies name their HTML page as canonical,
+//    nav/footer/fragments/widgets/.plain.html get noindex
 import aem from './aem-proxy.mjs';
 import {
   beaconRecord, echoJson, hitRecord, insert, isRumBeacon, originPath,
@@ -32,6 +34,7 @@ import {
 } from './poppy-handoff.mjs';
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
+import { withIndexingHints } from './indexing.mjs';
 
 // machine-readable files an agent may look for before or while browsing
 const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
@@ -271,7 +274,7 @@ export default {
       ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
     }
     if (isRumBeacon(request)) ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
-    const response = await aem.fetch(request, env, ctx);
+    const response = withIndexingHints(url, await aem.fetch(request, env, ctx));
     if (handoffLab(env) && isPageLoad(request, url)) return withFragmentBeacon(response);
     return response;
   },
