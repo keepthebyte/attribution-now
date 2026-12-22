@@ -156,3 +156,10 @@ test("Grok Bot's HTTP fetcher is Grok's, not a generic crawler", () => {
     actor: 'fetcher', assistant: 'spacexsi-grok', confidence: 'declared', evidence: ['ua:Cursor-GrokBot-HTTP'],
   });
 });
+
+test("Grok's link preview fetcher is Grok's, also behind Google's front end", () => {
+  ['GrokBot-LinkPreview/1.0', 'GrokBot-LinkPreview/1.0,gzip(gfe)'].forEach((ua) => {
+    const r = classify({ user_agent: ua });
+    assert.deepEqual([r.actor, r.assistant, r.confidence], ['fetcher', 'spacexsi-grok', 'declared']);
+  });
+});
