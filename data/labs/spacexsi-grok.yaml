@@ -40,8 +40,10 @@ agent:
     cloud browsers and doesn't identify Grok. The iOS app fetched URLs in the person's message with a
     `Grok%20Bot/… CFNetwork/…` user agent, apparently from the person's phone, and showed them as chips with the page
     title. That's a link preview and not a Bot visit.
-    Grok Bot also reads pages without its browser: an HTTP fetcher named `Cursor-GrokBot-HTTP/1.0`, from the
-    AWS addresses Cursor publishes for its cloud agents (`https://cursor.com/docs/ips.json`), unsigned.
+    Two fetchers carry Grok Bot's name, both unsigned and without a browser. `Cursor-GrokBot-HTTP/1.0` reads pages,
+    from the AWS addresses Cursor publishes for its cloud agents (`https://cursor.com/docs/ips.json`).
+    `GrokBot-LinkPreview/1.0` loads a page to draw a link preview, from many different networks, so only its user
+    agent identifies it. Neither runs JavaScript, so analytics tags miss both; look for them in server or CDN logs.
   signals:
     names:
       status: missing
@@ -57,6 +59,41 @@ agent:
     tags:
       status: untested
   field_notes:
+    - date: 2026-12-22
+      title: "Field check, December 22, 2026: two fetchers, one for previews and one for reading"
+      body: |
+        Two plain HTTP clients with Grok Bot's name load pages without a browser. We compared them in CDN logs we can
+        read (December 14 to 20). They do different jobs, so count them separately.
+
+        #### 1. `GrokBot-LinkPreview/1.0`: a link was shown
+
+        The name says what it does: it loads a page to draw a link preview. A hit suggests that Grok showed a link to
+        the page. It isn't a visit, and it doesn't mean that anyone clicked.
+
+        - **Pages:** about one in five previews is a home page, a much larger share than for Muse's preview fetcher
+          (`EctoBot`). It also previews sign-in and cart pages now and then.
+        - **Icons:** it asks for the site's icon about three times per page. If your site has no `/favicon.ico`, those
+          requests can show up as 404 errors on HTML pages. Leave them out before you count: only about 2% of its real
+          page requests fail.
+        - **Links:** almost none of the addresses it loads carry a UTM tag. In our iOS app test on November 6, clicks
+          arrived with no referrer and no tag, so they look like direct traffic. These previews may be the only trace
+          that Grok showed your link.
+        - **Trend:** in a smaller set of sites with longer logs, previews grew about 15-fold from late August to
+          mid-October, during the beta. They have been roughly level since, with no jump at version 1.0.
+
+        #### 2. `Cursor-GrokBot-HTTP/1.0`: a page was read
+
+        This is the page reader from our December 13 check, not a preview fetcher. It loads far more pages than the
+        preview fetcher, with fewer home pages and more product and job pages. About one in seven of its page requests
+        ends in a 404, against about 3% for `ChatGPT-User`. We don't know why. It first appears in our logs in the
+        first days of December, around the time Cursor was renamed Grok Build.
+
+        #### Limits of this check
+
+        This comes from CDN logs. Neither fetcher has loaded our own test pages yet, and we know of no public
+        documentation for either. The preview fetcher comes from thousands of networks, many of them home internet and
+        mobile providers, and it isn't signed. We can't confirm that every request with its name is Grok's, or tell
+        links shown in Grok from links shown on X.
     - date: 2026-12-13
       title: "Field check, December 13, 2026: Grok Bot's page fetcher"
       body: |

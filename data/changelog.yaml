@@ -2,6 +2,16 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-22
+    lab: spacexsi-grok
+    type: change
+    title: Grok has a link preview fetcher next to its page reader
+    text: >
+      In CDN logs, `GrokBot-LinkPreview/1.0` loads pages to draw link previews, and `Cursor-GrokBot-HTTP/1.0` reads
+      them. Both are unsigned and run no JavaScript. The preview fetcher favors home pages and also asks for the site's
+      icon, which can look like 404 errors. A preview suggests that a link was shown, not that anyone clicked.
+    source_url: null
+    verified: false
   - date: 2026-12-17
     lab: meta-ai
     type: change
