@@ -338,6 +338,28 @@ agent:
 
         One account, one iPhone, one morning. We didn't test a locked phone, the Android app or the Mac app. Meta
         doesn't document when Muse picks the phone, so the rule above is what we saw, not a published one.
+    - date: 2026-12-25
+      title: "Field check, December 25, 2026: Muse interacts with fewer pages"
+      body: |
+        We looked at the Muse visits we can recognize, the ones it signs, on sites measured by AEM Operational
+        Telemetry (December 5 to 18). We counted the pages where Muse clicked, filled in a field or submitted a form,
+        leaving out clicks on cookie banners.
+
+        - **December 5 to 13:** about 36% of the pages it opened.
+        - **December 14 to 18:** about 12%.
+
+        The change came in one step, late on December 13 in California. Claude, Gemini and ChatGPT's agent show no
+        such step in the same data.
+
+        **For a site:** don't compare Muse's click, form or navigation rates from before and after December 13 as if
+        nothing changed. A lower rate doesn't mean that your pages got harder to use.
+
+        #### Limits of this check
+
+        We don't know the cause. Muse may use its signed cloud browser more for reading, or some of the active work
+        may have moved to visits we can't recognize, such as those on the person's phone. The data is sampled, and
+        each site counts for at most 10 page views, so that no single site decides the result. The numbers exclude
+        customers who opted out of research and match the full set of sites within 10%.
   poppy:
     discovers:
       status: works

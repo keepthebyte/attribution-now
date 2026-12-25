@@ -2,6 +2,16 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-25
+    lab: meta-ai
+    type: change
+    title: Muse interacts with fewer of the pages it opens
+    text: >
+      In AEM Operational Telemetry, the share of pages where signed Muse visits clicked, filled in a field or submitted
+      a form fell from about 36% (December 5 to 13) to about 12% (December 14 to 18), in one step. The cause is unknown.
+      Don't compare Muse's click or form rates across December 13.
+    source_url: null
+    verified: false
   - date: 2026-12-22
     lab: spacexsi-grok
     type: change

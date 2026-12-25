@@ -79,7 +79,8 @@ agent:
           arrived with no referrer and no tag, so they look like direct traffic. These previews may be the only trace
           that Grok showed your link.
         - **Trend:** in a smaller set of sites with longer logs, previews grew about 15-fold from late August to
-          mid-October, during the beta. They have been roughly level since, with no jump at version 1.0.
+          mid-October, during the beta. Growth has been much slower since: mid-December was about 1.4 times
+          mid-October, with no lasting jump around version 1.0 in November.
 
         #### 2. `Cursor-GrokBot-HTTP/1.0`: a page was read
 
