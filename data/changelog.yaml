@@ -2,6 +2,21 @@
 # type: shipped | change | site
 # Every shipped improvement gets a thank_you line.
 entries:
+  - date: 2026-12-26
+    lab: null
+    type: change
+    title: Google tags clicks from its AI answers, for UK users only
+    text: >
+      Google adds `googsrc=ai-uk` to organic links in AI Overviews, AI Mode and Discover's AI features when the user is
+      in the United Kingdom. It depends on where the person is, not on the website. It isn't a `utm_*` tag, so analytics tools
+      still file the visit under Google organic search unless you report on the parameter, and a redirect that drops the
+      query loses it. Google's page doesn't mention the Gemini app, and we saw no Google tag on visits with a Gemini
+      referrer. In CDN logs of sites on Adobe Experience Manager, the tag
+      was a test until December 6 and has been live at scale since December 8. On a typical site about 7% of UK visits from
+      Google's organic results carry it (December 10 to 24). About one in ten tagged page loads came from a bot, so count
+      people only.
+    source_url: https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic
+    verified: false
   - date: 2026-12-25
     lab: meta-ai
     type: change
