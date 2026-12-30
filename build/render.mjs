@@ -507,8 +507,8 @@ function checkPage() {
   }, [section(
     '<h1>Check what a link sent</h1>',
     p('Open this page from a link in an AI assistant. It shows what arrived with the visit: the <code>Referer</code> header the server received, <code>document.referrer</code>, the query string and the fragment.'),
-    p('Visits are logged for research, with the IP address, which tells an agent\'s network routes apart. See '
-      + `${a('/contribute', 'how to contribute')} a result.`),
+    p('Visits are logged for research, with the IP address, which tells an agent\'s network routes apart. We remove the full address after about 30 days ('
+      + `${a('/privacy', 'privacy')}). See ${a('/contribute', 'how to contribute')} a result.`),
     echoBlock(),
   )]);
 }
@@ -558,7 +558,7 @@ function footer() {
   return `<!DOCTYPE html><html><head><title>Footer</title>${PARTIAL_ROBOTS}</head><body><main>
 ${section(
     p(`A side project by ${a('https://www.linkedin.com/in/cedrichuesler/', 'Cedric Huesler')}, running on ${a('https://www.aem.live/', 'Adobe Experience Manager')}, with traffic data from ${a('https://business.adobe.com/products/brand-visibility.html', 'Adobe Brand Visibility')}.`),
-    p(`${a('/contribute', 'Contribute')} · ${a(repoUrl, 'GitHub')} · Code, content and data under the ${a(`${repoUrl}/blob/main/LICENSE`, 'Apache License 2.0')}.`),
+    p(`${a('/contribute', 'Contribute')} · ${a('/privacy', 'Privacy')} · ${a(repoUrl, 'GitHub')} · Code, content and data under the ${a(`${repoUrl}/blob/main/LICENSE`, 'Apache License 2.0')}.`),
   )}
 </main></body></html>
 `;

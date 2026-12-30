@@ -59,11 +59,13 @@ Set up per [Cloudflare Setup (worker)](https://www.aem.live/docs/byo-cdn-cloudfl
 
 Code reaches EDS through the AEM Code Sync GitHub app on every push. To check it, fetch a changed file from `https://main--attribution-now--keepthebyte.aem.page/` (or `{branch}--…`) and look for the change. If sync stalls (seen in October 2026: merges served old code for 15+ minutes and new branches returned 404), push to the branch again, or sync by hand with `curl -X POST -H "Authorization: Bearer $AEM_TOKEN" "https://admin.hlx.page/code/keepthebyte/attribution-now/main/*"`. Don't publish content that needs new block code until the code is live.
 
+The worker limits what it logs (`worker/src/limits.mjs`, limits in `wrangler.toml`): over the limit, lab pages, agent endpoints and posts get a 429, and other pages are served without a log row. A burst can therefore leave a gap in `hits`; look for `rate limited` in `npm run tail`.
+
 Deploy worker changes with `cd worker && npm run deploy`; schema changes with `npm run migrate`. Export hits with `npm run export-hits -- --since 2026-10-20 --out exports/hits.csv`.
 
 ## Privacy
 
-The worker logs `/t/*` requests, page loads across the site, requests for robots.txt, llms.txt and sitemaps, and messages to the agent endpoints: time, path, query, `Referer`, user agent, `Sec-Fetch-*`, `Sec-Purpose`, client hints, signature headers, TLS details, network and country. Browsing-lab form posts keep field names and lengths only. Since Dec 12, 2026 it also stores the client IP address (with its /48 or /24 prefix), to tell which network route an AI agent takes per request. Test pages are `noindex` (metadata and `X-Robots-Tag`) and `no-store`.
+The worker logs `/t/*` requests, page loads across the site, requests for robots.txt, llms.txt and sitemaps, and messages to the agent endpoints: time, path, query, `Referer`, user agent, `Sec-Fetch-*`, `Sec-Purpose`, client hints, signature headers, TLS details, network and country. Browsing-lab form posts keep field names and lengths only. Since Dec 12, 2026 it also stores the client IP address (with its /48 or /24 prefix), to tell which network route an AI agent takes per request. A daily cron removes the full address after 30 days and keeps the prefix. The public notice is `content/privacy.md`: update it when logging changes. CSVs from `export-hits` contain addresses too, so delete old ones. Test pages are `noindex` (metadata and `X-Robots-Tag`) and `no-store`.
 
 ## License
 

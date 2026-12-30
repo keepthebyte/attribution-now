@@ -49,7 +49,8 @@ export function poppySid(token) {
 
 const helloLen = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
 
-/** Row for the hits table. Includes the client address (cf-connecting-ip) since Dec 12, 2026 (lab route analysis). */
+/** Row for the hits table. Includes the client address (cf-connecting-ip) since Dec 12, 2026 (lab route analysis),
+ * removed after 30 days (limits.mjs). */
 export function hitRecord(request, hit, now = new Date()) {
   const url = new URL(request.url);
   const h = request.headers;
