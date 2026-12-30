@@ -15,7 +15,7 @@
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
 //  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
-//  - rate limits on everything that is logged, and a daily cron that removes full client
+//  - rate limits and a hard cap on everything that is logged, and a daily cron that removes full client
 //    addresses after 30 days (limits.mjs)
 //  - indexing hints (indexing.mjs): Markdown copies name their HTML page as canonical,
 //    nav/footer/fragments/widgets/.plain.html get noindex
@@ -37,7 +37,9 @@ import {
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
 import { withIndexingHints } from './indexing.mjs';
-import { clearOldAddresses, refusedWhenLimited, withinLimits } from './limits.mjs';
+import {
+  clearOldAddresses, clearOldBudgets, refusedWhenLimited, reserveLog, withinLimits,
+} from './limits.mjs';
 
 // machine-readable files an agent may look for before or while browsing
 const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
@@ -58,6 +60,8 @@ const delegations = new Map();
 
 async function write(env, table, record) {
   if (!env.HITS) return;
+  // the request's place under the hard cap (limits.mjs), one for all its rows
+  if (env.LOG_RESERVED && !(await env.LOG_RESERVED)) return;
   const { sql, values } = insert(table, record);
   try {
     await env.HITS.prepare(sql).bind(...values).run();
@@ -294,9 +298,19 @@ export default {
       url.hostname = env.CANONICAL_HOST;
       return Response.redirect(url.href, 301);
     }
-    if (isLogged(request, url) && !(await withinLimits(env, request.headers.get('cf-connecting-ip')))) {
-      console.warn('rate limited', request.method, url.pathname);
-      if (refusedWhenLimited(request)) {
+    if (!isLogged(request, url)) return worker.fetch(request, env, ctx);
+    const refuse = refusedWhenLimited(request);
+    let allowed = await withinLimits(env, request.headers.get('cf-connecting-ip'));
+    if (!allowed) console.warn('rate limited', request.method, url.pathname);
+    let reserved = null;
+    if (allowed) {
+      reserved = reserveLog(env.HITS);
+      ctx.waitUntil(reserved);
+      // ordinary pages don't wait for the counter: write() does, after the response
+      if (refuse) allowed = await reserved;
+    }
+    if (!allowed) {
+      if (refuse) {
         return new Response('Too Many Requests', {
           status: 429,
           headers: { ...corsHeaders(request), 'retry-after': '60', 'cache-control': 'no-store' },
@@ -305,11 +319,13 @@ export default {
       // serve the page, but write nothing
       return worker.fetch(request, { ...env, HITS: undefined }, ctx);
     }
-    return worker.fetch(request, env, ctx);
+    return worker.fetch(request, { ...env, LOG_RESERVED: reserved }, ctx);
   },
 
   async scheduled(controller, env) {
-    const cleared = await clearOldAddresses(env.HITS, new Date(controller.scheduledTime));
+    const now = new Date(controller.scheduledTime);
+    await clearOldBudgets(env.HITS, now);
+    const cleared = await clearOldAddresses(env.HITS, now);
     console.log(`removed ${cleared} client addresses past retention`);
   },
 };

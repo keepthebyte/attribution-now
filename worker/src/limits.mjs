@@ -4,6 +4,8 @@ import { ipInfo, isRumBeacon } from './log.mjs';
 
 /** Days a full client address stays in the hits table. The /24 or /48 prefix is kept. */
 export const IP_RETENTION_DAYS = 30;
+/** Logged requests per minute and per day (UTC), all clients and locations together. */
+export const LOG_CAP = { minute: 600, day: 5000 };
 const BATCH = 5000;
 const MAX_BATCHES = 20;
 
@@ -32,6 +34,42 @@ export async function withinLimits(env, ip) {
     console.error('rate limit check failed', e);
   }
   return true;
+}
+
+// A full bucket stays full, so an isolate that has seen one stops asking the database.
+const full = new Set();
+
+/**
+ * Count a request against the hard cap; false when the minute or the day is full. The rate limit bindings
+ * count per machine, so many separate connections get past them. This counter is in D1, so it is exact.
+ * A full bucket is not written to. When the counter can't be read, logging goes on.
+ */
+export async function reserveLog(db, now = new Date(), cap = LOG_CAP) {
+  if (!db) return true;
+  const ts = now.toISOString();
+  const buckets = [[ts.slice(0, 16), cap.minute], [ts.slice(0, 10), cap.day]];
+  if (buckets.some(([bucket]) => full.has(bucket))) return false;
+  try {
+    for (const [bucket, max] of buckets) {
+      // eslint-disable-next-line no-await-in-loop
+      const { meta } = await db.prepare('INSERT INTO log_budget (bucket, n) VALUES (?, 1) '
+        + 'ON CONFLICT (bucket) DO UPDATE SET n = n + 1 WHERE n < ?').bind(bucket, max).run();
+      if (!meta.changes) {
+        if (full.size > 100) full.clear();
+        full.add(bucket);
+        console.warn('log cap reached', bucket);
+        return false;
+      }
+    }
+  } catch (e) {
+    console.error('log cap check failed', e);
+  }
+  return true;
+}
+
+/** Remove counters of past days. */
+export async function clearOldBudgets(db, now = new Date()) {
+  await db.prepare('DELETE FROM log_budget WHERE bucket < ?').bind(now.toISOString().slice(0, 10)).run();
 }
 
 /**
