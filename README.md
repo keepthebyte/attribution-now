@@ -59,7 +59,7 @@ Set up per [Cloudflare Setup (worker)](https://www.aem.live/docs/byo-cdn-cloudfl
 
 Code reaches EDS through the AEM Code Sync GitHub app on every push. To check it, fetch a changed file from `https://main--attribution-now--keepthebyte.aem.page/` (or `{branch}--…`) and look for the change. If sync stalls (seen in October 2026: merges served old code for 15+ minutes and new branches returned 404), push to the branch again, or sync by hand with `curl -X POST -H "Authorization: Bearer $AEM_TOKEN" "https://admin.hlx.page/code/keepthebyte/attribution-now/main/*"`. Don't publish content that needs new block code until the code is live.
 
-The worker limits what it logs (`worker/src/limits.mjs`, limits in `wrangler.toml`): over the limit, lab pages, agent endpoints and posts get a 429, and other pages are served without a log row. A burst can therefore leave a gap in `hits`; look for `rate limited` in `npm run tail`.
+The worker limits what it logs (`worker/src/limits.mjs`, limits in `wrangler.toml`): over the limit, lab pages, agent endpoints and posts get a 429, and other pages are served without a log row. The rate limits count per machine, so a client that keeps opening new connections gets past them; a counter in D1 (`log_budget`) therefore caps logged requests at 600 a minute and 5,000 a day (UTC) in total. A burst can leave a gap in `hits`; look for `rate limited` and `log cap reached` in `npm run tail`.
 
 Deploy worker changes with `cd worker && npm run deploy`; schema changes with `npm run migrate`. Export hits with `npm run export-hits -- --since 2026-10-20 --out exports/hits.csv`.
 
