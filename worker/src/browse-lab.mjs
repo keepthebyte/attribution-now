@@ -12,6 +12,8 @@
 // Each page carries its own page code, so the agent's reply shows which pages it read. All values
 // derive from the run id. Every request is logged by the caller (hits table, incl. the query).
 
+import { readBody } from './agent.mjs';
+
 const WORDS = ['amber', 'cobalt', 'juniper', 'lumen', 'marlin', 'quartz', 'saffron', 'tundra', 'velvet', 'willow'];
 const SHOPS = ['Harbor', 'Fennel', 'Larch', 'Pebble', 'Rowan', 'Cinder', 'Moss', 'Tidewell'];
 const RUN = '([a-z0-9-]{1,40})';
@@ -136,7 +138,9 @@ export async function browseLabResponse(request) {
   if (rest === '/js') return { response: new Response(null, { status: 204, headers }) };
   if (rest === '/submit') {
     if (request.method !== 'POST') return { response: new Response('Method Not Allowed', { status: 405, headers }) };
-    const text = (await request.text()).slice(0, 8192);
+    const read = await readBody(request);
+    if (!read) return { response: new Response('Payload Too Large', { status: 413, headers }) };
+    const text = read.text.slice(0, 8192);
     const ct = request.headers.get('content-type') || '';
     let params;
     if (ct.includes('json')) {

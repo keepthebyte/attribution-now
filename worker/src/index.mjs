@@ -15,6 +15,8 @@
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
 //  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
+//  - rate limits on everything that is logged, and a daily cron that removes full client
+//    addresses after 30 days (limits.mjs)
 //  - indexing hints (indexing.mjs): Markdown copies name their HTML page as canonical,
 //    nav/footer/fragments/widgets/.plain.html get noindex
 import aem from './aem-proxy.mjs';
@@ -35,6 +37,7 @@ import {
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
 import { withIndexingHints } from './indexing.mjs';
+import { clearOldAddresses, refusedWhenLimited, withinLimits } from './limits.mjs';
 
 // machine-readable files an agent may look for before or while browsing
 const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
@@ -67,11 +70,12 @@ async function handleBeacon(request, env, ctx) {
   if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin) return new Response('Forbidden', { status: 403 });
-  const text = await request.text();
-  if (text.length > 8192) return new Response('Payload Too Large', { status: 413 });
+  // stops reading at the limit, whatever the client sends
+  const read = await readBody(request, 8192);
+  if (!read) return new Response('Payload Too Large', { status: 413 });
   let body;
   try {
-    body = JSON.parse(text);
+    body = JSON.parse(read.text);
   } catch {
     return new Response('Bad Request', { status: 400 });
   }
@@ -227,13 +231,16 @@ async function handleTarget(request, env, ctx) {
     .transform(resp);
 }
 
-export default {
+// requests that end in at least one D1 write, so they count towards the limits
+function isLogged(request, url) {
+  return request.method === 'POST' || url.pathname.startsWith('/t/') || url.pathname.startsWith('/poppy/')
+    || isAgentPath(url.pathname) || DOOR_FILES.has(url.pathname) || isPageLoad(request, url)
+    || (request.method === 'OPTIONS' && isDoorPath(url.pathname));
+}
+
+const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (env.CANONICAL_HOST && url.hostname === `www.${env.CANONICAL_HOST}`) {
-      url.hostname = env.CANONICAL_HOST;
-      return Response.redirect(url.href, 301);
-    }
     if (request.method === 'OPTIONS' && isDoorPath(url.pathname)) {
       // preflight from a browser-based agent: log it, it shows who tries to call from a page
       ctx.waitUntil(write(env, 'hits', hitRecord(request, crypto.randomUUID())));
@@ -277,5 +284,32 @@ export default {
     const response = withIndexingHints(url, await aem.fetch(request, env, ctx));
     if (handoffLab(env) && isPageLoad(request, url)) return withFragmentBeacon(response);
     return response;
+  },
+};
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (env.CANONICAL_HOST && url.hostname === `www.${env.CANONICAL_HOST}`) {
+      url.hostname = env.CANONICAL_HOST;
+      return Response.redirect(url.href, 301);
+    }
+    if (isLogged(request, url) && !(await withinLimits(env, request.headers.get('cf-connecting-ip')))) {
+      console.warn('rate limited', request.method, url.pathname);
+      if (refusedWhenLimited(request)) {
+        return new Response('Too Many Requests', {
+          status: 429,
+          headers: { ...corsHeaders(request), 'retry-after': '60', 'cache-control': 'no-store' },
+        });
+      }
+      // serve the page, but write nothing
+      return worker.fetch(request, { ...env, HITS: undefined }, ctx);
+    }
+    return worker.fetch(request, env, ctx);
+  },
+
+  async scheduled(controller, env) {
+    const cleared = await clearOldAddresses(env.HITS, new Date(controller.scheduledTime));
+    console.log(`removed ${cleared} client addresses past retention`);
   },
 };

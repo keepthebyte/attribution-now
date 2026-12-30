@@ -23,6 +23,22 @@ POPPY_HANDOFF = "off"
 # PUSH_INVALIDATION = "disabled"
 # ORIGIN_AUTHENTICATION is a secret: wrangler secret put ORIGIN_AUTHENTICATION
 
+# Limits on what gets logged to D1 (limits.mjs), per minute and per Cloudflare location (approximate).
+# CLIENT_LIMIT is per IPv4 address or IPv6 /48, TOTAL_LIMIT is for all clients together.
+[[ratelimits]]
+name = "CLIENT_LIMIT"
+namespace_id = "4101"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "TOTAL_LIMIT"
+namespace_id = "4102"
+simple = { limit = 1200, period = 60 }
+
+# daily: remove full client addresses older than 30 days
+[triggers]
+crons = ["17 9 * * *"]
+
 [[d1_databases]]
 binding = "HITS"
 database_name = "attribution-now-hits"
