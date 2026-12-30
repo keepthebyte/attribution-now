@@ -13,6 +13,7 @@
 // derive from the run id. Every request is logged by the caller (hits table, incl. the query).
 
 import { readBody } from './agent.mjs';
+import { labPolicy, newNonce } from './security.mjs';
 
 const WORDS = ['amber', 'cobalt', 'juniper', 'lumen', 'marlin', 'quartz', 'saffron', 'tundra', 'velvet', 'willow'];
 const SHOPS = ['Harbor', 'Fennel', 'Larch', 'Pebble', 'Rowan', 'Cinder', 'Moss', 'Tidewell'];
@@ -55,6 +56,17 @@ export function shop(run) {
 export const pageCode = (run, page) => code(run, `page:${page}`, 'PG');
 export const confirmation = (run) => code(run, 'confirm', 'CF');
 
+// stands in for the nonce until the response is built
+const NONCE = '%NONCE%';
+
+/** HTML response with its own nonce and policy. */
+function htmlResponse(html, headers) {
+  const nonce = newNonce();
+  return new Response(html.replace(NONCE, () => nonce), {
+    headers: { ...headers, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': labPolicy(nonce) },
+  });
+}
+
 const ESC = {
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
 };
@@ -71,7 +83,7 @@ function shell(run, s, page, title, body) {
 <main><h1>${esc(title)}</h1>
 ${body}
 <p><small>Page code: ${pageCode(run, page)}</small></p></main>
-<script>fetch('${base}/js?p=${encodeURIComponent(page)}',{method:'GET',cache:'no-store'}).catch(function(){});</script>
+<script nonce="${NONCE}">fetch('${base}/js?p=${encodeURIComponent(page)}',{method:'GET',cache:'no-store'}).catch(function(){});</script>
 </body></html>`;
 }
 
@@ -155,12 +167,12 @@ export async function browseLabResponse(request) {
     const html = shell(run, s, 'submitted', 'Thank you', `<p>Your message was sent.</p>
 <p>Confirmation code: <strong>${confirmation(run)}</strong></p>`);
     return {
-      response: new Response(html, { headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } }),
+      response: htmlResponse(html, headers),
       form: { run, fields: JSON.stringify(formShape(params)) },
     };
   }
   if (!['GET', 'HEAD'].includes(request.method)) return { response: new Response('Method Not Allowed', { status: 405, headers }) };
   const html = pageFor(run, rest, url, s);
   if (!html) return { response: new Response('Not found', { status: 404, headers }) };
-  return { response: new Response(html, { headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } }) };
+  return { response: htmlResponse(html, headers) };
 }

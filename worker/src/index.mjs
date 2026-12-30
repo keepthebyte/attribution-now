@@ -17,6 +17,7 @@
 //  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
 //  - rate limits and a hard cap on everything that is logged, and a daily cron that removes full client
 //    addresses after 30 days (limits.mjs)
+//  - browser security headers on every response (security.mjs)
 //  - indexing hints (indexing.mjs): Markdown copies name their HTML page as canonical,
 //    nav/footer/fragments/widgets/.plain.html get noindex
 import aem from './aem-proxy.mjs';
@@ -40,6 +41,7 @@ import { withIndexingHints } from './indexing.mjs';
 import {
   clearOldAddresses, clearOldBudgets, refusedWhenLimited, reserveLog, withinLimits,
 } from './limits.mjs';
+import { withSecurityHeaders } from './security.mjs';
 
 // machine-readable files an agent may look for before or while browsing
 const DOOR_FILES = new Set(['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/sitemap-index.xml']);
@@ -291,7 +293,7 @@ const worker = {
   },
 };
 
-export default {
+const limited = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (env.CANONICAL_HOST && url.hostname === `www.${env.CANONICAL_HOST}`) {
@@ -320,6 +322,12 @@ export default {
       return worker.fetch(request, { ...env, HITS: undefined }, ctx);
     }
     return worker.fetch(request, { ...env, LOG_RESERVED: reserved }, ctx);
+  },
+};
+
+export default {
+  async fetch(request, env, ctx) {
+    return withSecurityHeaders(await limited.fetch(request, env, ctx));
   },
 
   async scheduled(controller, env) {
