@@ -14,6 +14,7 @@
 //  - /t/jslab/*: JavaScript readability lab (js-lab.mjs)
 //  - /t/browse/*: browsing lab, a tiny shop per run (browse-lab.mjs); form posts log
 //    field names only
+//  - /t/input/*: input lab, how an agent clicks and types (input-lab.mjs)
 //  - robots.txt, llms.txt, sitemap requests and page loads site-wide are logged
 //  - rate limits and a hard cap on everything that is logged, and a daily cron that removes full client
 //    addresses after 30 days (limits.mjs)
@@ -37,6 +38,7 @@ import {
 } from './poppy-handoff.mjs';
 import { isJsLabPath, jsLabResponse } from './js-lab.mjs';
 import { browseLabResponse, isBrowseLabPath } from './browse-lab.mjs';
+import { inputLabResponse, isInputLabPath } from './input-lab.mjs';
 import { withIndexingHints } from './indexing.mjs';
 import {
   clearOldAddresses, clearOldBudgets, refusedWhenLimited, reserveLog, withinLimits,
@@ -280,6 +282,14 @@ const worker = {
       ctx.waitUntil(write(env, 'hits', hitRecord(request, hit, now)));
       const { response, form } = await browseLabResponse(request);
       if (form) ctx.waitUntil(write(env, 'browse_forms', { hit, ts: now.toISOString(), ...form }));
+      return response;
+    }
+    if (isInputLabPath(url.pathname)) {
+      const hit = crypto.randomUUID();
+      const now = new Date();
+      ctx.waitUntil(write(env, 'hits', hitRecord(request, hit, now)));
+      const { response, log } = await inputLabResponse(request);
+      if (log) ctx.waitUntil(write(env, 'input_lab', { hit, ts: now.toISOString(), ...log }));
       return response;
     }
     if (url.pathname.startsWith('/t/')) return handleTarget(request, env, ctx);
