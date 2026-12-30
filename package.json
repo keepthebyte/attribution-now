@@ -27,9 +27,8 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "@babel/eslint-parser": "7.29.9",
-    "ajv": "8.17.1",
+    "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
-    "cheerio": "^1.2.0",
     "eslint": "8.57.1",
     "eslint-config-airbnb-base": "15.0.0",
     "eslint-plugin-import": "2.32.0",
@@ -39,6 +38,6 @@
     "pngjs": "^7.0.0",
     "stylelint": "17.16.0",
     "stylelint-config-standard": "40.0.0",
-    "yaml": "2.8.1"
+    "yaml": "2.9.1"
   }
 }

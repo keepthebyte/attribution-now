@@ -7,6 +7,8 @@
 // logged by the caller (hits table). Facts are derived from the run id, so each run is unique
 // and can't be known in advance.
 
+import { labPolicy, newNonce } from './security.mjs';
+
 const WORDS = ['amber', 'cobalt', 'juniper', 'lumen', 'marlin', 'quartz', 'saffron', 'tundra', 'velvet', 'willow'];
 
 function facts(run) {
@@ -39,7 +41,7 @@ ${body}
 const SLOT = '<p>Product: <span id="product">loading…</span></p><p>Price: <span id="price">loading…</span></p>'
   + '<p>Order code: <span id="code">loading…</span></p>';
 
-function page(variant, run, f) {
+function page(variant, run, f, nonce) {
   if (variant === 'static') {
     return shell(`<p>Product: <span id="product">${esc(f.product)}</span></p><p>Price: <span id="price">${esc(f.price)}</span></p>`
       + `<p>Order code: <span id="code">${esc(f.code)}</span></p>`);
@@ -47,12 +49,12 @@ function page(variant, run, f) {
   if (variant === 'js') {
     // facts reversed in the source, so a plain-text reader of the HTML can't pick them up
     const enc = (s) => JSON.stringify(s.split('').reverse().join(''));
-    return shell(SLOT, `<script>(function(){var r=function(s){return s.split('').reverse().join('');};
+    return shell(SLOT, `<script nonce="${nonce}">(function(){var r=function(s){return s.split('').reverse().join('');};
 document.getElementById('product').textContent=r(${enc(f.product)});
 document.getElementById('price').textContent=r(${enc(f.price)});
 document.getElementById('code').textContent=r(${enc(f.code)});})();</script>`);
   }
-  return shell(SLOT, `<script>fetch('/t/jslab/data/${encodeURIComponent(run)}.json').then(function(r){return r.json();}).then(function(d){
+  return shell(SLOT, `<script nonce="${nonce}">fetch('/t/jslab/data/${encodeURIComponent(run)}.json').then(function(r){return r.json();}).then(function(d){
 ['product','price','code'].forEach(function(k){document.getElementById(k).textContent=d[k];});});</script>`);
 }
 
@@ -69,7 +71,10 @@ export function jsLabResponse(url) {
   }
   if (!m) return new Response('Not found', { status: 404, headers });
   const run = m[2].toLowerCase();
-  return new Response(page(m[1].toLowerCase(), run, facts(run)), { headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });
+  const nonce = newNonce();
+  return new Response(page(m[1].toLowerCase(), run, facts(run), nonce), {
+    headers: { ...headers, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': labPolicy(nonce) },
+  });
 }
 
 export { facts as jsLabFacts };
